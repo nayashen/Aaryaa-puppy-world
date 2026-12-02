@@ -7,68 +7,86 @@
 <title>My Little Puppy 🐶</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
+  padding: 0;
   font-family: Arial, sans-serif;
-  background: linear-gradient(135deg,#a8e6cf,#dcedc1);
-  text-align: center;
+  background: linear-gradient(135deg, #a8e6cf, #dcedc1);
   color: #594438;
+  text-align: center;
+  min-height: 100vh;
 }
 
 header {
   background: #ffb6b9;
-  padding: 20px;
-  font-size: 28px;
+  padding: 22px 10px;
+  font-size: 27px;
   font-weight: bold;
 }
 
 .game {
+  width: 92%;
   max-width: 500px;
   margin: 25px auto;
-  padding: 20px;
+  padding: 22px;
   background: white;
   border-radius: 25px;
-  box-shadow: 0 8px 20px #0002;
+  box-shadow: 0 8px 25px #0002;
+}
+
+h2 {
+  font-size: 23px;
 }
 
 .puppy {
-  font-size: 120px;
+  font-size: 125px;
   margin: 15px;
-  transition: transform .3s;
+  transition: transform 0.3s;
+  display: inline-block;
 }
 
-.puppy:hover {
-  transform: scale(1.1);
+.puppy.jump {
+  transform: translateY(-18px) scale(1.1);
+}
+
+.name {
+  font-size: 25px;
+  font-weight: bold;
+  margin-bottom: 20px;
 }
 
 .stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin: 20px 0;
+  margin-bottom: 22px;
 }
 
 .stat {
   background: #fff0d9;
-  padding: 12px;
+  padding: 14px 10px;
   border-radius: 15px;
+  font-size: 16px;
 }
 
 .bar {
   background: #ddd;
-  height: 12px;
-  border-radius: 10px;
+  height: 13px;
+  border-radius: 20px;
+  margin-top: 9px;
   overflow: hidden;
-  margin-top: 8px;
 }
 
 .fill {
   background: #72cfa1;
   height: 100%;
   width: 70%;
-  transition: width .3s;
+  border-radius: 20px;
+  transition: width 0.4s;
 }
 
 .buttons {
@@ -80,12 +98,14 @@ header {
 button {
   border: none;
   border-radius: 15px;
-  padding: 15px 8px;
+  padding: 17px 8px;
   background: #ffb6b9;
   color: #593d35;
   font-size: 17px;
   font-weight: bold;
   cursor: pointer;
+  transition: 0.2s;
+  touch-action: manipulation;
 }
 
 button:hover {
@@ -93,11 +113,35 @@ button:hover {
   transform: translateY(-2px);
 }
 
+button:active {
+  transform: scale(0.96);
+}
+
 #message {
-  min-height: 45px;
-  margin-top: 20px;
-  font-size: 18px;
+  min-height: 55px;
+  margin-top: 22px;
+  padding: 12px;
+  background: #fff0d9;
+  border-radius: 15px;
+  font-size: 17px;
   font-weight: bold;
+  line-height: 1.4;
+}
+
+.footer {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #88776b;
+}
+
+@media(max-width: 380px) {
+  .puppy {
+    font-size: 100px;
+  }
+
+  button {
+    font-size: 15px;
+  }
 }
 </style>
 </head>
@@ -107,46 +151,82 @@ button:hover {
 <header>🐾 My Little Puppy 🐾</header>
 
 <div class="game">
+
   <h2>Meet your new best friend!</h2>
 
   <div class="puppy" id="puppy">🐶</div>
 
-  <h2 id="name">Buddy</h2>
+  <div class="name">Buddy ❤️</div>
 
   <div class="stats">
+
     <div class="stat">
       🍖 Hunger
-      <div class="bar"><div class="fill" id="hunger"></div></div>
+      <div class="bar">
+        <div class="fill" id="hunger"></div>
+      </div>
+      <small id="hungerText">70%</small>
     </div>
 
     <div class="stat">
       ❤️ Happiness
-      <div class="bar"><div class="fill" id="happy"></div></div>
+      <div class="bar">
+        <div class="fill" id="happy"></div>
+      </div>
+      <small id="happyText">70%</small>
     </div>
 
     <div class="stat">
       🛁 Cleanliness
-      <div class="bar"><div class="fill" id="clean"></div></div>
+      <div class="bar">
+        <div class="fill" id="clean"></div>
+      </div>
+      <small id="cleanText">70%</small>
     </div>
 
     <div class="stat">
       ⚡ Energy
-      <div class="bar"><div class="fill" id="energy"></div></div>
+      <div class="bar">
+        <div class="fill" id="energy"></div>
+      </div>
+      <small id="energyText">70%</small>
     </div>
+
   </div>
 
   <div class="buttons">
-    <button onclick="feed()">🍖 Feed Buddy</button>
-    <button onclick="play()">🎾 Play</button>
-    <button onclick="wash()">🛁 Wash</button>
-    <button onclick="sleep()">💤 Sleep</button>
+
+    <button type="button" id="feedBtn">
+      🍖 Feed Buddy
+    </button>
+
+    <button type="button" id="playBtn">
+      🎾 Play
+    </button>
+
+    <button type="button" id="washBtn">
+      🛁 Wash
+    </button>
+
+    <button type="button" id="sleepBtn">
+      💤 Sleep
+    </button>
+
   </div>
 
-  <div id="message">Buddy is happy to meet you! 🥰</div>
+  <div id="message">
+    Buddy is happy to meet you! 🥰
+  </div>
+
+  <div class="footer">
+    Take good care of your little friend!
+  </div>
+
 </div>
 
 <script>
-let stats = {
+
+const stats = {
   hunger: 70,
   happy: 70,
   clean: 70,
@@ -154,67 +234,118 @@ let stats = {
 };
 
 function update() {
+
   for (let key in stats) {
+
     stats[key] = Math.max(0, Math.min(100, stats[key]));
+
     document.getElementById(key).style.width =
       stats[key] + "%";
+
+    document.getElementById(key + "Text").innerText =
+      stats[key] + "%";
+
   }
+
 }
 
-function message(text, emoji) {
-  document.getElementById("message").innerText =
-    text + " " + emoji;
+function showMessage(text) {
 
-  document.getElementById("puppy").style.transform =
-    "scale(1.15)";
+  document.getElementById("message").innerText = text;
 
-  setTimeout(() => {
-    document.getElementById("puppy").style.transform =
-      "scale(1)";
-  }, 300);
+  const puppy = document.getElementById("puppy");
+
+  puppy.classList.remove("jump");
+
+  void puppy.offsetWidth;
+
+  puppy.classList.add("jump");
+
+  setTimeout(function() {
+    puppy.classList.remove("jump");
+  }, 400);
+
 }
 
-function feed() {
+// FEED BUDDY
+
+document.getElementById("feedBtn").addEventListener("click", function() {
+
   stats.hunger += 25;
   stats.happy += 5;
   stats.clean -= 5;
-  update();
-  message("Yummy! Buddy loves his food!", "🍖");
-}
 
-function play() {
+  update();
+
+  showMessage("Yummy! Buddy loves his food! 🍖❤️");
+
+});
+
+// PLAY WITH BUDDY
+
+document.getElementById("playBtn").addEventListener("click", function() {
+
   if (stats.energy < 15) {
-    message("Buddy is tired. Let him sleep!", "💤");
+    showMessage("Buddy is tired! Let him sleep first. 💤");
     return;
   }
+
   stats.happy += 20;
   stats.energy -= 20;
   stats.hunger -= 10;
-  update();
-  message("Buddy had so much fun!", "🎾");
-}
 
-function wash() {
+  update();
+
+  showMessage("Woof woof! Buddy is having fun! 🎾🐶");
+
+});
+
+// WASH BUDDY
+
+document.getElementById("washBtn").addEventListener("click", function() {
+
   stats.clean += 30;
   stats.happy += 5;
-  update();
-  message("Buddy is fresh and clean!", "🛁");
-}
 
-function sleep() {
+  update();
+
+  showMessage("Splash splash! Buddy is nice and clean! 🛁");
+
+});
+
+// LET BUDDY SLEEP
+
+document.getElementById("sleepBtn").addEventListener("click", function() {
+
   stats.energy += 35;
   stats.hunger -= 5;
-  update();
-  message("Sweet dreams, little Buddy!", "💤");
-}
 
-setInterval(() => {
+  update();
+
+  showMessage("Sweet dreams, Buddy! 😴❤️");
+
+});
+
+// STATS GRADUALLY CHANGE
+
+setInterval(function() {
+
   stats.hunger -= 2;
   stats.happy -= 1;
+  stats.clean -= 1;
+
   update();
-}, 10000);
+
+  if (stats.hunger < 20) {
+    showMessage("Buddy is hungry! Please feed him! 🍖");
+  }
+
+}, 15000);
+
+// START GAME
 
 update();
+
 </script>
 
 </body>
