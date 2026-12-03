@@ -7,234 +7,242 @@
 <title>Buddy's Puppy World</title>
 
 <style>
-* { box-sizing: border-box; }
+* { box-sizing:border-box; }
 
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  color: #594438;
-  background: linear-gradient(#b7e9ff,#e5f6d5);
+  margin:0;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  color:#593c30;
+  background:linear-gradient(#a9e5ff,#e5f7d9);
 }
 
 header {
-  background: #ffb6b9;
-  padding: 20px;
-  font-size: 25px;
-  font-weight: bold;
+  background:#ffb6b9;
+  padding:18px 8px;
+  font-size:27px;
+  font-weight:bold;
+  box-shadow:0 3px 8px #0002;
 }
 
 .game {
-  max-width: 520px;
-  width: 94%;
-  margin: 20px auto;
-  padding: 18px;
-  background: white;
-  border-radius: 25px;
-  box-shadow: 0 8px 25px #0002;
+  max-width:650px;
+  width:95%;
+  margin:18px auto;
+  padding:15px;
+  background:white;
+  border-radius:25px;
+  box-shadow:0 8px 25px #0002;
 }
 
+h2 { margin:8px 0 15px; }
+
 .scene {
-  position: relative;
-  height: 230px;
-  overflow: hidden;
-  border-radius: 22px;
-  background: linear-gradient(#9de2ff 0 68%,#91d77f 68%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position:relative;
+  height:300px;
+  overflow:hidden;
+  border-radius:22px;
+  background:linear-gradient(#85d9ff 0 60%,#7dc76c 60%);
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
 }
 
 .sun {
-  position: absolute;
-  top: 15px;
-  right: 25px;
-  font-size: 35px;
+  position:absolute;
+  top:12px;
+  right:25px;
+  font-size:40px;
 }
 
 .cloud {
-  position: absolute;
-  top: 25px;
-  left: 25px;
-  font-size: 30px;
+  position:absolute;
+  top:25px;
+  left:25px;
+  font-size:38px;
+}
+
+.flower {
+  position:absolute;
+  bottom:10px;
+  font-size:25px;
+}
+.f1 {left:5%}
+.f2 {right:6%}
+.f3 {left:28%}
+
+.house {
+  position:absolute;
+  bottom:30px;
+  left:12px;
+  font-size:65px;
 }
 
 .dog {
-  font-size: 115px;
-  z-index: 2;
-  position: relative;
-  margin-top: 28px;
-  display: inline-block;
-  transform-origin: bottom center;
+  position:relative;
+  z-index:2;
+  width:220px;
+  height:235px;
+  margin-bottom:4px;
+  transform-origin:bottom center;
+  transition:transform .3s;
 }
 
-#toy {
-  position: absolute;
-  font-size: 45px;
-  bottom: 20px;
-  right: 15%;
-  display: none;
-  z-index: 3;
+.dog svg {width:100%;height:100%;overflow:visible}
+
+.dog.eating {animation:eat .35s infinite alternate}
+@keyframes eat {
+  from {transform:translateY(0) rotate(-3deg)}
+  to {transform:translateY(17px) rotate(3deg)}
 }
 
-#food {
-  position: absolute;
-  font-size: 48px;
-  bottom: 15px;
-  left: 15%;
-  display: none;
-  z-index: 3;
+.dog.playing {animation:run .35s infinite alternate}
+@keyframes run {
+  from {transform:translateX(-45px) rotate(-8deg)}
+  to {transform:translateX(45px) rotate(8deg)}
+}
+
+.dog.washing {animation:shake .15s infinite alternate}
+@keyframes shake {
+  from {transform:rotate(-9deg)}
+  to {transform:rotate(9deg)}
+}
+
+.dog.sleeping {animation:sleep 2s infinite alternate}
+@keyframes sleep {
+  from {transform:scale(.88)}
+  to {transform:scale(.95)}
+}
+
+.dog.happy {animation:jump .5s 4}
+@keyframes jump {
+  50% {transform:translateY(-35px) rotate(8deg)}
 }
 
 #effect {
-  position: absolute;
-  top: 15px;
-  font-size: 27px;
-  z-index: 4;
+  position:absolute;
+  top:65px;
+  left:0;
+  right:0;
+  z-index:5;
+  font-size:30px;
+  pointer-events:none;
 }
 
-.dog.eating {
-  animation: eat .35s infinite alternate;
+#food,#toy,#bed {
+  display:none;
+  position:absolute;
+  z-index:3;
+  bottom:20px;
+  font-size:48px;
 }
 
-@keyframes eat {
-  from { transform: rotate(-5deg) scaleY(.95); }
-  to { transform: rotate(5deg) scaleY(1.05); }
-}
+#food {left:13%}
+#toy {right:15%}
+#bed {left:50%;transform:translateX(-50%);font-size:65px}
 
-.dog.playing {
-  animation: run .35s infinite alternate;
-}
-
-@keyframes run {
-  from { transform: translateX(-28px) rotate(-8deg); }
-  to { transform: translateX(28px) rotate(8deg); }
-}
-
-.dog.washing {
-  animation: shake .2s infinite alternate;
-}
-
-@keyframes shake {
-  from { transform: rotate(-9deg); }
-  to { transform: rotate(9deg); }
-}
-
-.dog.sleeping {
-  animation: sleep 2s infinite alternate;
-}
-
-@keyframes sleep {
-  from { transform: scale(.88); }
-  to { transform: scale(.98); }
-}
-
-.dog.happy {
-  animation: happy .5s 3;
-}
-
-@keyframes happy {
-  50% { transform: translateY(-25px) rotate(8deg); }
+#message {
+  background:#fff0d9;
+  border-radius:15px;
+  padding:14px;
+  margin-top:14px;
+  min-height:48px;
+  font-weight:bold;
 }
 
 .name {
-  font-size: 25px;
-  font-weight: bold;
-  margin: 12px;
+  font-size:25px;
+  font-weight:bold;
+  margin:12px;
 }
 
 .stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 15px 0;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:15px 0;
 }
 
 .stat {
-  background: #fff0d9;
-  border-radius: 13px;
-  padding: 12px 8px;
+  background:#fff0d9;
+  padding:12px 8px;
+  border-radius:14px;
+  font-weight:bold;
 }
 
 .bar {
-  height: 12px;
-  background: #ddd;
-  border-radius: 20px;
-  margin-top: 8px;
-  overflow: hidden;
+  height:13px;
+  background:#ddd;
+  border-radius:20px;
+  margin-top:8px;
+  overflow:hidden;
 }
 
 .fill {
-  height: 100%;
-  width: 70%;
-  background: #72cfa1;
-  transition: width .4s;
+  height:100%;
+  width:70%;
+  background:#64c98e;
+  transition:width .4s;
 }
 
-.main-buttons, .options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 12px;
+.main-buttons,.options {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-top:12px;
 }
 
 button {
-  border: 0;
-  border-radius: 14px;
-  padding: 14px 6px;
-  background: #ffb6b9;
-  color: #593d35;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-  touch-action: manipulation;
+  border:0;
+  border-radius:15px;
+  padding:14px 8px;
+  background:#ffb6b9;
+  color:#593d35;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  touch-action:manipulation;
+  transition:transform .15s,background .15s;
 }
 
-button:hover {
-  background: #ff9299;
-}
+button:hover {background:#ff9299}
+button:active {transform:scale(.96)}
 
-button:active {
-  transform: scale(.96);
-}
+#feedBtn {background:#ffb6a1}
+#playBtn {background:#a8e9a0}
+#washBtn {background:#9ddcff}
+#sleepBtn {background:#d7b5ff}
 
 .panel {
-  background: #fff5e8;
-  padding: 14px;
-  border-radius: 16px;
-  margin-top: 14px;
+  background:#fff5e8;
+  padding:15px;
+  border-radius:17px;
+  margin-top:15px;
 }
 
-.panel h3 {
-  margin: 4px 0 12px;
-}
+.panel h3 {margin:3px 0 12px}
 
-.options button {
-  background: #d9f3e2;
-  font-size: 15px;
-}
+.options button {background:#d9f3e2}
+.options button:hover {background:#a9e8c2}
 
-.options button:hover {
-  background: #a9e8c2;
-}
-
-#message {
-  background: #fff0d9;
-  border-radius: 14px;
-  padding: 13px;
-  margin-top: 14px;
-  min-height: 48px;
-  font-weight: bold;
-}
-
-.hidden {
-  display: none;
-}
+.hidden {display:none!important}
 
 .footer {
-  font-size: 12px;
-  margin: 15px;
-  color: #88776b;
+  font-size:12px;
+  color:#88776b;
+  margin:15px;
+}
+
+.small {
+  font-size:12px;
+  color:#88776b;
+}
+
+@media(max-width:420px) {
+  .scene {height:260px}
+  .dog {width:185px;height:210px}
+  header {font-size:22px}
+  button {font-size:14px;padding:13px 5px}
 }
 </style>
 </head>
@@ -245,15 +253,135 @@ button:active {
 
 <div class="game">
 
-<h2>Welcome to Buddy's home!</h2>
+<h2>Welcome to Buddy's home! 🏡</h2>
 
-<div class="scene" id="scene">
+<div class="scene">
+
   <div class="sun">☀️</div>
   <div class="cloud">☁️</div>
+  <div class="house">🏠</div>
+  <div class="flower f1">🌼</div>
+  <div class="flower f2">🌸</div>
+  <div class="flower f3">🌷</div>
+
   <div id="effect"></div>
-  <div class="dog" id="dog">🐶</div>
-  <div id="food"></div>
-  <div id="toy"></div>
+
+  <div class="dog" id="dog">
+    <svg viewBox="0 0 220 240" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- Tail -->
+      <path d="M163 165 Q210 135 194 105"
+        fill="none" stroke="#a85e2c" stroke-width="20"
+        stroke-linecap="round"/>
+
+      <path d="M163 165 Q210 135 194 105"
+        fill="none" stroke="#fff0db" stroke-width="7"
+        stroke-linecap="round"/>
+
+      <!-- Body -->
+      <ellipse cx="112" cy="170" rx="65" ry="56"
+        fill="#b87540"/>
+
+      <!-- White chest -->
+      <ellipse cx="113" cy="181" rx="36" ry="43"
+        fill="#fff1df"/>
+
+      <!-- Back legs -->
+      <ellipse cx="69" cy="204" rx="25" ry="17"
+        fill="#a85e2c"/>
+      <ellipse cx="155" cy="204" rx="25" ry="17"
+        fill="#a85e2c"/>
+
+      <!-- Front legs -->
+      <rect x="79" y="176" width="27" height="54"
+        rx="13" fill="#fff1df"/>
+      <rect x="119" y="176" width="27" height="54"
+        rx="13" fill="#fff1df"/>
+
+      <!-- Paws -->
+      <ellipse cx="91" cy="227" rx="20" ry="9"
+        fill="#fff1df"/>
+      <ellipse cx="132" cy="227" rx="20" ry="9"
+        fill="#fff1df"/>
+
+      <!-- Ears -->
+      <ellipse cx="45" cy="70" rx="27" ry="43"
+        transform="rotate(20 45 70)"
+        fill="#84421f"/>
+      <ellipse cx="175" cy="70" rx="27" ry="43"
+        transform="rotate(-20 175 70)"
+        fill="#84421f"/>
+
+      <ellipse cx="48" cy="76" rx="13" ry="29"
+        fill="#bd775b"/>
+      <ellipse cx="172" cy="76" rx="13" ry="29"
+        fill="#bd775b"/>
+
+      <!-- Head -->
+      <ellipse cx="110" cy="91" rx="76" ry="76"
+        fill="#b87540"/>
+
+      <!-- White face stripe -->
+      <path d="M96 19 Q110 13 124 19
+        Q130 52 119 91
+        Q110 110 101 91
+        Q90 52 96 19Z"
+        fill="#fff2df"/>
+
+      <!-- White muzzle -->
+      <ellipse cx="110" cy="118" rx="43" ry="30"
+        fill="#fff2df"/>
+
+      <!-- Eyes -->
+      <ellipse cx="79" cy="82" rx="17" ry="21"
+        fill="white"/>
+      <ellipse cx="141" cy="82" rx="17" ry="21"
+        fill="white"/>
+
+      <ellipse cx="81" cy="84" rx="9" ry="13"
+        fill="#33231e"/>
+      <ellipse cx="139" cy="84" rx="9" ry="13"
+        fill="#33231e"/>
+
+      <circle cx="84" cy="78" r="4" fill="white"/>
+      <circle cx="142" cy="78" r="4" fill="white"/>
+
+      <!-- Nose -->
+      <ellipse cx="110" cy="111" rx="14" ry="10"
+        fill="#29201e"/>
+
+      <!-- Mouth -->
+      <path d="M110 121 Q109 143 91 135
+        M110 121 Q111 143 129 135"
+        fill="none" stroke="#59372d"
+        stroke-width="3" stroke-linecap="round"/>
+
+      <path d="M95 132 Q110 158 125 132
+        Q110 147 95 132Z"
+        fill="#ef7182"/>
+
+      <!-- Collar -->
+      <path d="M53 151 Q110 176 167 151"
+        fill="none" stroke="#e63e4f"
+        stroke-width="12"/>
+
+      <!-- Pendant -->
+      <path d="M110 163 L110 177"
+        stroke="#e2a42b" stroke-width="4"/>
+
+      <circle cx="110" cy="187" r="12"
+        fill="#f5bd3f" stroke="#a56b17" stroke-width="2"/>
+
+      <text x="110" y="192" text-anchor="middle"
+        font-size="14">🐾</text>
+
+    </svg>
+  </div>
+
+  <div id="food">🥣</div>
+  <div id="toy">🎾</div>
+  <div id="bed">🛏️</div>
+
 </div>
 
 <div class="name">Buddy ❤️</div>
@@ -319,51 +447,68 @@ button:active {
   Buddy is excited to see you! 🥰
 </div>
 
+<p class="small">Your puppy's progress saves automatically ❤️</p>
+
 <div class="footer">
   Love your puppy, feed him, play with him and keep him happy!
 </div>
+
+<button id="resetBtn" style="background:#eee;margin-bottom:10px">
+  🔄 Start a new game
+</button>
 
 </div>
 
 <script>
 
-const stats = {
-  hunger: 70,
-  happy: 70,
-  clean: 70,
-  energy: 70
+const defaults = {
+  hunger:70,
+  happy:70,
+  clean:70,
+  energy:70
 };
+
+let stats;
+
+try {
+  stats = JSON.parse(localStorage.getItem("buddyStats")) || {...defaults};
+  for (const key in defaults) {
+    if (typeof stats[key] !== "number" || !Number.isFinite(stats[key])) {
+      stats[key] = defaults[key];
+    }
+  }
+} catch(e) {
+  stats = {...defaults};
+}
 
 const dog = document.getElementById("dog");
 const food = document.getElementById("food");
 const toy = document.getElementById("toy");
+const bed = document.getElementById("bed");
 const effect = document.getElementById("effect");
 
 let actionTimer;
+let currentAction = 0;
+
+function save() {
+  localStorage.setItem("buddyStats",JSON.stringify(stats));
+}
 
 function update() {
-  for (let key in stats) {
-    stats[key] = Math.max(0, Math.min(100, stats[key]));
+  for (const key in stats) {
+    stats[key] = Math.max(0,Math.min(100,stats[key]));
 
     document.getElementById(key).style.width =
       stats[key] + "%";
 
-    document.getElementById(key + "Text").innerText =
-      stats[key] + "%";
+    document.getElementById(key+"Text").innerText =
+      Math.round(stats[key]) + "%";
   }
+  save();
 }
 
 function message(text) {
   document.getElementById("message").innerText = text;
-}
-
-function stopAction() {
-  clearTimeout(actionTimer);
-
-  dog.className = "dog";
-  food.style.display = "none";
-  toy.style.display = "none";
-  effect.innerText = "";
 }
 
 function closePanels() {
@@ -371,86 +516,90 @@ function closePanels() {
   document.getElementById("playPanel").classList.add("hidden");
 }
 
-function doAction(animation, emoji, duration, callback) {
-  stopAction();
-  closePanels();
+function stopAction() {
+  clearTimeout(actionTimer);
+  currentAction++;
 
-  dog.classList.add(animation);
-
-  if (emoji) {
-    effect.innerText = emoji;
-  }
-
-  actionTimer = setTimeout(function() {
-    stopAction();
-    if (callback) callback();
-  }, duration);
+  dog.className = "dog";
+  food.style.display = "none";
+  toy.style.display = "none";
+  bed.style.display = "none";
+  effect.innerText = "";
 }
 
-// FEED MENU
+function doAction(animation,emoji,duration,callback) {
+  stopAction();
 
-document.getElementById("feedBtn").addEventListener("click", function() {
+  const thisAction = currentAction;
+
+  dog.classList.add(animation);
+  effect.innerText = emoji || "";
+
+  actionTimer = setTimeout(function() {
+    if(thisAction !== currentAction) return;
+
+    stopAction();
+    if(callback) callback();
+  },duration);
+}
+
+// FEED
+
+document.getElementById("feedBtn").onclick = function() {
   stopAction();
   closePanels();
 
   document.getElementById("foodPanel").classList.remove("hidden");
   message("Choose something delicious for Buddy! 🍽️");
-});
+};
 
-// CHOOSE FOOD
+document.querySelectorAll("[data-food]").forEach(button => {
 
-document.querySelectorAll("[data-food]").forEach(function(button) {
-
-  button.addEventListener("click", function() {
+  button.onclick = function() {
+    if(stats.hunger >= 100) {
+      message("Buddy is already full! 🥰");
+      return;
+    }
 
     const amount = Number(button.dataset.value);
     const name = button.dataset.name;
     const emoji = button.dataset.food;
 
-    if (stats.hunger >= 100) {
-      message("Buddy is already full! 🥰");
-      return;
-    }
+    stopAction();
 
     food.innerText = emoji;
     food.style.display = "block";
 
-    document.getElementById("foodPanel").classList.add("hidden");
+    closePanels();
 
     stats.hunger += amount;
     stats.happy += 5;
 
     update();
 
-    message("Buddy is eating " + name + "! Yummy! 😋");
+    message("Buddy is eating "+name+"! Yummy! 😋");
 
-    doAction("eating", "😋", 3000, function() {
-      message("Buddy finished his " + name + "! ❤️");
+    doAction("eating","😋",3000,function() {
+      message("Buddy finished his "+name+"! ❤️");
     });
-
-  });
-
+  };
 });
 
-// PLAY MENU
+// PLAY
 
-document.getElementById("playBtn").addEventListener("click", function() {
-
+document.getElementById("playBtn").onclick = function() {
   stopAction();
   closePanels();
 
   document.getElementById("playPanel").classList.remove("hidden");
   message("Choose a toy to play with Buddy! 🎮");
+};
 
-});
+document.querySelectorAll("[data-toy]").forEach(button => {
 
-// CHOOSE TOY
+  button.onclick = function() {
 
-document.querySelectorAll("[data-toy]").forEach(function(button) {
-
-  button.addEventListener("click", function() {
-
-    if (stats.energy < 15) {
+    if(stats.energy < 15) {
       closePanels();
       message("Buddy is tired! Let him sleep first. 💤");
       return;
@@ -458,6 +607,9 @@ document.querySelectorAll("[data-toy]").forEach(function(button) {
 
     const name = button.dataset.name;
     const emoji = button.dataset.toy;
+
+    stopAction();
+    closePanels();
 
     toy.innerText = emoji;
     toy.style.display = "block";
@@ -468,26 +620,24 @@ document.querySelectorAll("[data-toy]").forEach(function(button) {
 
     update();
 
-    message("Buddy is playing with his " + name + "! 🎉");
+    message("Buddy is playing with his "+name+"! 🎉");
 
-    doAction("playing", "🎉", 4000, function() {
+    doAction("playing","🎉",4000,function() {
       message("That was so much fun! Buddy loves playing! ❤️");
     });
-
-  });
-
+  };
 });
 
-// BATH TIME
+// BATH
 
-document.getElementById("washBtn").addEventListener("click", function() {
+document.getElementById("washBtn").onclick = function() {
 
-  if (stats.clean >= 100) {
+  if(stats.clean >= 100) {
     message("Buddy is already nice and clean! ✨");
     return;
   }
 
-  food.style.display = "none";
+  stopAction();
   closePanels();
 
   stats.clean += 35;
@@ -497,17 +647,16 @@ document.getElementById("washBtn").addEventListener("click", function() {
 
   message("Bath time! Lots of bubbles! 🫧");
 
-  doAction("washing", "🫧🫧🫧", 3500, function() {
+  doAction("washing","🫧🫧🫧",3500,function() {
     message("All clean! Buddy smells lovely! 🛁");
-    dog.innerText = "🐶";
   });
+};
 
-});
+// SLEEP
 
-// SLEEP TIME
+document.getElementById("sleepBtn").onclick = function() {
 
-document.getElementById("sleepBtn").addEventListener("click", function() {
-
+  stopAction();
   closePanels();
 
   stats.energy += 35;
@@ -515,27 +664,37 @@ document.getElementById("sleepBtn").addEventListener("click", function() {
 
   update();
 
+  bed.style.display = "block";
+
   message("Buddy is having a lovely nap! 💤");
 
-  dog.innerText = "🐶";
-
-  doAction("sleeping", "💤💤", 4000, function() {
+  doAction("sleeping","💤💤",5000,function() {
     message("Good morning Buddy! You're feeling refreshed! ☀️");
   });
+};
 
-});
-
-// NATURAL PASSAGE OF TIME
+// TIME PASSAGE
 
 setInterval(function() {
-
   stats.hunger -= 2;
   stats.happy -= 1;
   stats.clean -= 1;
+  update();
+},30000);
+
+// NEW GAME
+
+document.getElementById("resetBtn").onclick = function() {
+  if(!confirm("Start a new game? Buddy's saved progress will be reset.")) return;
+
+  stopAction();
+  closePanels();
+
+  stats = {...defaults};
 
   update();
-
-}, 20000);
+  message("Welcome back! Buddy is ready for a new adventure! 🐶❤️");
+};
 
 // START
 
