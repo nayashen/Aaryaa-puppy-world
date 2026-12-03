@@ -328,10 +328,19 @@ function lockInTub(){
  buddy.rotation.set(0,0,0);
 }
 window.goBath=function(){
- if(action==="sleep"){say("Wake Buddy up first!");return;}
- if(bathLocked){say("Buddy is already in the bath!");return;}
- target=null;
- action="toBath";actionTime=0;
+ if(action==="sleep"){
+  say("Wake Buddy up first!");
+  return;
+ }
+
+ if(bathLocked){
+  say("Buddy is already in the bath!");
+  return;
+ }
+
+ // Actually send Buddy to the bath position
+ goTo(-4,-2,"toBath");
+
  say("Buddy is walking into his bath!");
 };
 window.scrubBuddy=function(){
