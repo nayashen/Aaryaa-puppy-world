@@ -3,20 +3,22 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buddy's Puppy World</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#b8e9ff;color:#493b31;text-align:center}
 header{padding:12px;background:#fff4d8}
 h1{margin:5px;font-size:26px}
-#game{width:100%;height:58vh;min-height:360px;display:block}
+#game{width:100%;height:58vh;min-height:360px;display:block;touch-action:pan-y}
+#game canvas{display:block;cursor:crosshair}
 .panel{background:#fff8e8;margin:12px auto;padding:14px;border-radius:20px;max-width:650px;width:94%}
 .stats{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap}
-.stat{background:#fff;padding:10px;border-radius:12px;min-width:100px}
+.stat{background:white;padding:10px;border-radius:12px;min-width:100px}
 button{border:0;border-radius:14px;padding:12px 16px;margin:5px;background:#ffb84d;color:#493b31;font-size:16px;font-weight:bold;cursor:pointer}
 button:active{transform:scale(.96)}
 #message{font-weight:bold;min-height:24px;margin:8px}
+.hint{font-size:13px;color:#6e655a}
 </style>
 </head>
 <body>
@@ -34,6 +36,7 @@ button:active{transform:scale(.96)}
 <div class="stat">⚡ Energy<br><b id="energy">80</b></div>
 </div>
 <div id="message">Buddy is ready to play!</div>
+<p class="hint">👆 Tap or click anywhere on the garden and Buddy will walk there!</p>
 </div>
 
 <div class="panel">
@@ -60,39 +63,33 @@ button:active{transform:scale(.96)}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const container = document.getElementById('game');
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bdcff);
-scene.fog = new THREE.Fog(0x9bdcff, 12, 28);
+const container=document.getElementById('game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bdcff);
+scene.fog=new THREE.Fog(0x9bdcff,12,28);
 
-const camera = new THREE.PerspectiveCamera(45, container.clientWidth/container.clientHeight, .1, 100);
+const camera=new THREE.PerspectiveCamera(45,container.clientWidth/container.clientHeight,.1,100);
 camera.position.set(0,5.5,10);
 camera.lookAt(0,1,0);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(container.clientWidth,container.clientHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x78905c,2));
-const sun = new THREE.DirectionalLight(0xffffff,2.2);
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
 sun.position.set(-4,8,5);
-sun.castShadow = true;
+sun.castShadow=true;
 scene.add(sun);
 
-function mat(color,roughness=.8){
- return new THREE.MeshStandardMaterial({color,roughness});
-}
-const brown=mat(0x98552f);
-const lightBrown=mat(0xc7834c);
-const cream=mat(0xf4e3c5);
-const dark=mat(0x30221d);
-const black=mat(0x171717);
-const red=mat(0xd92e35);
+function mat(color){return new THREE.MeshStandardMaterial({color,roughness:.8})}
+const brown=mat(0x98552f),lightBrown=mat(0xc7834c);
+const cream=mat(0xf4e3c5),dark=mat(0x30221d);
+const black=mat(0x171717),red=mat(0xd92e35);
 const gold=mat(0xffc83d);
-const green=mat(0x54ad57);
 
 function sphere(parent,x,y,z,sx,sy,sz,material){
  const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),material);
@@ -104,13 +101,13 @@ function sphere(parent,x,y,z,sx,sy,sz,material){
  return m;
 }
 
+// Garden
 const ground=new THREE.Mesh(new THREE.CircleGeometry(12,64),mat(0x73c66b));
 ground.rotation.x=-Math.PI/2;
 ground.position.y=-.05;
 ground.receiveShadow=true;
 scene.add(ground);
 
-// Garden path
 const path=new THREE.Mesh(new THREE.BoxGeometry(4,.08,12),mat(0xd9c18c));
 path.position.set(0,0,-3);
 scene.add(path);
@@ -126,17 +123,16 @@ const roof=new THREE.Mesh(new THREE.ConeGeometry(1.6,1.1,4),mat(0x8b3f2c));
 roof.position.y=2;
 roof.rotation.y=Math.PI/4;
 house.add(roof);
-const doorway=new THREE.Mesh(new THREE.CircleGeometry(.4,24),mat(0x30221d));
+const doorway=new THREE.Mesh(new THREE.CircleGeometry(.4,24),dark);
 doorway.position.set(0,.45,.76);
 house.add(doorway);
 
-// Food bowl
+// Bowl and toys
 const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.55,.42,.25,32),mat(0x398dd0));
-bowl.position.set(-2, .12, 2);
+bowl.position.set(-2,.12,2);
 scene.add(bowl);
 sphere(scene,-2,.27,2,.35,.12,.3,mat(0x8b4b24));
 
-// Toys
 const ball=sphere(scene,2,.35,1,.35,.35,.35,mat(0xff5252));
 const teddy=sphere(scene,3,.5,-1,.35,.4,.3,mat(0xb47a45));
 sphere(scene,2.8,.85,-1,.23,.23,.23,lightBrown);
@@ -147,36 +143,30 @@ scene.add(frisbee);
 // Buddy
 const buddy=new THREE.Group();
 scene.add(buddy);
-
 const body=new THREE.Group();
 buddy.add(body);
+
 sphere(body,0,.85,0,.72,.65,1.05,brown);
 sphere(body,0,1.05,.78,.55,.48,.42,cream);
 
-// Head
 const head=new THREE.Group();
 head.position.set(0,1.55,.75);
 body.add(head);
 sphere(head,0,0,0,.68,.65,.62,lightBrown);
 sphere(head,0,-.25,.45,.48,.3,.25,cream);
 
-// Ears
 const leftEar=sphere(head,-.65,-.22,.05,.22,.5,.2,brown);
 leftEar.rotation.z=-.3;
 const rightEar=sphere(head,.65,-.22,.05,.22,.5,.2,brown);
 rightEar.rotation.z=.3;
 
-// Eyes
-sphere(head,-.25,.12,.52,.075,.09,.055,black);
-sphere(head,.25,.12,.52,.075,.09,.055,black);
+const leftEye=sphere(head,-.25,.12,.52,.075,.09,.055,black);
+const rightEye=sphere(head,.25,.12,.52,.075,.09,.055,black);
 sphere(head,-.27,.16,.57,.025,.025,.02,cream);
 sphere(head,.23,.16,.57,.025,.025,.02,cream);
-
-// Nose and mouth
 sphere(head,0,-.12,.72,.13,.1,.09,dark);
-const mouth=sphere(head,0,-.31,.62,.13,.035,.025,dark);
+sphere(head,0,-.31,.62,.13,.035,.025,dark);
 
-// Collar and pendant
 const collar=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,10,40),red);
 collar.position.set(0,1.35,.88);
 collar.rotation.x=Math.PI/2;
@@ -204,16 +194,18 @@ const tailPart=sphere(tail,0,.32,-.2,.14,.48,.14,brown);
 tailPart.rotation.x=-.5;
 sphere(tail,0,.65,-.38,.18,.18,.18,cream);
 
-// Animation state
+// Movement and activity
 let action='idle';
 let phase='none';
 let elapsed=0;
 let happiness=80,hunger=20,energy=80;
+let sleepAmount=0;
 let target=new THREE.Vector3();
-let home=new THREE.Vector3(0,0,0);
+const home=new THREE.Vector3(0,0,0);
 let toyTarget=new THREE.Vector3(2,0,1);
 let toyObject=ball;
-let bubbleGroup=new THREE.Group();
+
+const bubbleGroup=new THREE.Group();
 scene.add(bubbleGroup);
 
 function message(text){
@@ -231,20 +223,22 @@ function clampStats(){
  updateStats();
 }
 
-// Important: angle smoothing without unsupported Three.js functions
-function moveBuddy(destination,dt,speed=2.5){
+function moveBuddy(destination,dt,speed=2.2){
  const dx=destination.x-buddy.position.x;
  const dz=destination.z-buddy.position.z;
  const distance=Math.sqrt(dx*dx+dz*dz);
+
  if(distance<.12){
   buddy.position.x=destination.x;
   buddy.position.z=destination.z;
   return true;
  }
+
  const desiredAngle=Math.atan2(dx,dz);
  let difference=desiredAngle-buddy.rotation.y;
- difference=((difference+Math.PI)%(Math.PI*2)+(Math.PI*2))%(Math.PI*2)-Math.PI;
+ difference=((difference+Math.PI)%(Math.PI*2)+(Math.PI*2)%(Math.PI*2))-Math.PI;
  buddy.rotation.y+=difference*Math.min(1,dt*8);
+
  const step=Math.min(distance,speed*dt);
  buddy.position.x+=(dx/distance)*step;
  buddy.position.z+=(dz/distance)*step;
@@ -264,12 +258,11 @@ function finishAction(){
  action='idle';
  phase='none';
  elapsed=0;
- clearBubbles();
  message('Buddy is ready for more fun! 🐶');
 }
 
 window.feed=function(food){
- if(action!=='idle') return;
+ if(action!=='idle')return;
  action='feed';
  phase='walk';
  elapsed=0;
@@ -281,31 +274,36 @@ window.feed=function(food){
 };
 
 window.play=function(toy){
- if(action!=='idle') return;
+ if(action!=='idle')return;
  action='play';
  phase='walk';
  elapsed=0;
+
  if(toy==='Ball'){
-  toyObject=ball; toyTarget.set(2,0,1);
+  toyObject=ball;toyTarget.set(2,0,1);
  }else if(toy==='Teddy'){
-  toyObject=teddy; toyTarget.set(3,0,-1);
+  toyObject=teddy;toyTarget.set(3,0,-1);
  }else{
-  toyObject=frisbee; toyTarget.set(1,0,-2);
+  toyObject=frisbee;toyTarget.set(1,0,-2);
  }
- toyObject.visible=true;
- message('Buddy is running to get his '+toy+'! 🎾');
+
+ message('Buddy is going to get his '+toy+'! 🎾');
  happiness+=15;
  energy-=15;
  clampStats();
 };
 
 window.bath=function(){
- if(action!=='idle') return;
+ if(action!=='idle')return;
  action='bath';
  elapsed=0;
  clearBubbles();
+
  for(let i=0;i<18;i++){
-  const b=new THREE.Mesh(new THREE.SphereGeometry(.08,12,10),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.7}));
+  const b=new THREE.Mesh(
+   new THREE.SphereGeometry(.08,12,10),
+   new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.7})
+  );
   b.position.set((Math.random()-.5)*1.8,Math.random()*1.5,(Math.random()-.5)*1.5);
   bubbleGroup.add(b);
  }
@@ -314,76 +312,146 @@ window.bath=function(){
 };
 
 window.sleep=function(){
- if(action!=='idle') return;
+ if(action!=='idle')return;
  action='sleep';
  elapsed=0;
- message('Goodnight Buddy! Sweet dreams. 💤');
+ message('Buddy is getting sleepy... Zzz... 💤');
 };
 
 window.wakeBuddy=function(){
  if(action==='sleep'){
-  finishAction();
-  message('Buddy woke up! ☀️');
+  action='waking';
+  message('Buddy is waking up! ☀️');
+ }else if(action==='waking'){
+  message('Buddy is already waking up!');
+ }else{
+  message('Buddy is not sleeping right now!');
  }
 };
+
+// Click or tap on the garden floor to send Buddy walking there.
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+
+renderer.domElement.addEventListener('pointerdown',function(event){
+ if(action!=='idle')return;
+
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObject(ground);
+
+ if(hits.length){
+  const point=hits[0].point;
+  const distance=Math.sqrt(point.x*point.x+point.z*point.z);
+
+  if(distance>10){
+   const scale=10/distance;
+   point.x*=scale;
+   point.z*=scale;
+  }
+
+  target.set(point.x,0,point.z);
+  action='walkClick';
+  message('Buddy is walking to your spot! 🐾');
+ }
+});
+
+const clock=new THREE.Clock();
 
 function animate(timeNow){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
  const t=timeNow*.001;
 
- // Tail wag and gentle idle movement
- tail.rotation.x=Math.sin(t*9)*.35;
- tail.rotation.z=Math.sin(t*5)*.2;
+ // Smooth sleeping and waking pose
+ if(action==='sleep'){
+  sleepAmount=Math.min(1,sleepAmount+dt*1.5);
+ }
+ if(action==='waking'){
+  sleepAmount=Math.max(0,sleepAmount-dt*2);
+  if(sleepAmount===0){
+   finishAction();
+   message('Good morning Buddy! ☀️');
+  }
+ }
+
+ body.position.y=-.22*sleepAmount;
+ body.rotation.z=-.12*sleepAmount;
+ head.rotation.x=.55*sleepAmount;
+ leftEye.scale.y=.09*(1-.85*sleepAmount);
+ rightEye.scale.y=.09*(1-.85*sleepAmount);
+
+ tail.rotation.x=Math.sin(t*9)*.35*(1-sleepAmount);
+ tail.rotation.z=Math.sin(t*5)*.2*(1-sleepAmount);
 
  if(action==='idle'){
-  body.position.y=.04+Math.sin(t*2)*.035;
-  head.rotation.x=Math.sin(t*2)*.035;
-  legs.forEach((leg,i)=>leg.rotation.x=0);
- }else if(action==='feed'){
+  body.position.y+=.04+Math.sin(t*2)*.035;
+  head.rotation.x+=Math.sin(t*2)*.035;
+  legs.forEach(leg=>leg.rotation.x=0);
+ }
+
+ else if(action==='walkClick'){
+  const arrived=moveBuddy(target,dt,2.2);
+  legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*11+i*Math.PI)*.4);
+  if(arrived){
+   action='idle';
+   message('Buddy made it! 🐾');
+  }
+ }
+
+ else if(action==='feed'){
   elapsed+=dt;
+
   if(phase==='walk'){
-   const arrived=moveBuddy(target,dt);
-   legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*13+i*Math.PI)*.45);
-   if(arrived){
+   if(moveBuddy(target,dt)){
     phase='eat';
     elapsed=0;
     message('Yum! Buddy is eating! 😋');
    }
+   legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*11+i*Math.PI)*.4);
   }else if(phase==='eat'){
-   head.rotation.x=Math.sin(t*9)*.13;
+   head.rotation.x+=Math.sin(t*9)*.13;
    if(elapsed>3){
     phase='home';
     message('All finished! Buddy is heading back.');
    }
   }else if(phase==='home'){
-   if(moveBuddy(home,dt)){
-    finishAction();
-   }
+   if(moveBuddy(home,dt))finishAction();
   }
- }else if(action==='play'){
+ }
+
+ else if(action==='play'){
   elapsed+=dt;
+
   if(phase==='walk'){
-   if(moveBuddy(toyTarget,dt,3.5)){
+   if(moveBuddy(toyTarget,dt,2.8)){
     phase='chase';
     elapsed=0;
-    message('Buddy found the toy! Look at him go! 🎉');
+    message('Buddy found the toy! 🎉');
    }
   }else if(phase==='chase'){
    const a=t*2;
-   const chasePoint=new THREE.Vector3(toyTarget.x+Math.sin(a)*1.2,0,toyTarget.z+Math.cos(a)*1.2);
-   moveBuddy(chasePoint,dt,3.5);
-   legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*18+i*Math.PI)*.65);
+   const chasePoint=new THREE.Vector3(
+    toyTarget.x+Math.sin(a)*1.2,
+    0,
+    toyTarget.z+Math.cos(a)*1.2
+   );
+   moveBuddy(chasePoint,dt,2.8);
+   legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*15+i*Math.PI)*.5);
+
    if(elapsed>4){
     phase='home';
     message('Great game! Buddy is coming back.');
    }
   }else if(phase==='home'){
-   if(moveBuddy(home,dt,3)){
-    finishAction();
-   }
+   if(moveBuddy(home,dt,2.5))finishAction();
   }
- }else if(action==='bath'){
+ }
+
+ else if(action==='bath'){
   elapsed+=dt;
   bubbleGroup.children.forEach((b,i)=>{
    b.position.y+=dt*(.4+(i%3)*.15);
@@ -392,18 +460,15 @@ function animate(timeNow){
   if(elapsed>5){
    happiness+=5;
    clampStats();
+   clearBubbles();
    finishAction();
    message('Buddy is all clean and fluffy! ✨');
   }
- }else if(action==='sleep'){
-  body.position.y=-.2;
-  head.rotation.x=.4;
-  if(Math.sin(t*2)>0) tail.rotation.x=0;
  }
+
  renderer.render(scene,camera);
 }
 
-const clock=new THREE.Clock();
 requestAnimationFrame(animate);
 
 function resize(){
@@ -422,6 +487,7 @@ setInterval(()=>{
   clampStats();
  }
 },30000);
+
 updateStats();
 </script>
 </body>
