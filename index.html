@@ -4,13 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Buddy's Puppy World 4.0</title>
+<title>Buddy's Puppy World 5.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;font-family:Arial,sans-serif;background:#9bdcff;color:#49382e}
+body{margin:0;overflow:hidden;font-family:Arial;background:#9bdcff;color:#49382e}
 #game{width:100vw;height:100dvh;position:relative}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-header{position:absolute;top:0;left:0;width:100%;text-align:center;padding:8px;background:#fff5dfdf;pointer-events:none}
+header{position:absolute;top:0;width:100%;text-align:center;padding:8px;background:#fff5dfdd;pointer-events:none}
 h1{margin:0;font-size:clamp(20px,4vw,28px);color:#75482d}
 #message{font-size:12px;margin-top:3px}
 #stats{position:absolute;top:65px;left:9px;background:#fff8e9ee;border-radius:12px;padding:8px 11px;font-size:11px;line-height:1.7}
@@ -23,10 +23,10 @@ button:active{transform:translateY(2px)}
 .purple{background:#9070b7;box-shadow:0 3px 0 #654a87}
 .pink{background:#d96d91;box-shadow:0 3px 0 #98405e}
 @media(max-width:500px){
- #stats{top:61px;font-size:10px;padding:6px 8px}
- #hint{top:61px;font-size:9px}
- #controls{gap:5px;bottom:7px}
- button{padding:8px 9px;font-size:10px}
+#stats{top:61px;font-size:10px;padding:6px 8px}
+#hint{top:61px;font-size:9px}
+#controls{gap:5px;bottom:7px}
+button{padding:8px 9px;font-size:10px}
 }
 </style>
 </head>
@@ -36,15 +36,12 @@ button:active{transform:translateY(2px)}
 <h1>🐾 Buddy's Puppy World 🐾</h1>
 <div id="message">Welcome! Let's play!</div>
 </header>
-
 <div id="stats">
 ❤️ Happy: <span id="happy">80</span><br>
 🍖 Hunger: <span id="hunger">70</span><br>
 🛁 Clean: <span id="clean">90</span>
 </div>
-
 <div id="hint">Drag the ball or frisbee<br>to throw it for Buddy!</div>
-
 <div id="controls">
 <button onclick="feed('Bone')">🦴 Bone</button>
 <button onclick="feed('Meat')">🥩 Meat</button>
@@ -63,8 +60,6 @@ button:active{transform:translateY(2px)}
 
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-
-/* SCENE */
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bdcff);
@@ -85,7 +80,6 @@ renderer.toneMappingExposure=1.15;
 document.getElementById("game").prepend(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x64864c,2));
-
 const sun=new THREE.DirectionalLight(0xffffff,2.3);
 sun.position.set(-6,12,8);
 sun.castShadow=true;
@@ -96,61 +90,31 @@ sun.shadow.camera.top=15;
 sun.shadow.camera.bottom=-15;
 scene.add(sun);
 
-/* MATERIALS AND SHAPES */
-
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const grass=mat(0x78bd58);
-const cream=mat(0xf4d6a5);
-const brown=mat(0x9a6038);
-const darkBrown=mat(0x573523);
-const black=mat(0x241b19,.3);
-const white=mat(0xffffff,.3);
-const pink=mat(0xe98c98);
-const red=mat(0xe34b4b);
-const gold=mat(0xffcf45,.35);
+const cream=mat(0xf4d6a5),brown=mat(0x9a6038);
+const darkBrown=mat(0x573523),black=mat(0x241b19,.3);
+const white=mat(0xffffff,.3),pink=mat(0xe98c98);
+const red=mat(0xe34b4b),gold=mat(0xffcf45,.35);
 
 function sphere(parent,x,y,z,sx,sy,sz,material){
  const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material);
- m.position.set(x,y,z);
- m.scale.set(sx,sy,sz);
- m.castShadow=true;
- m.receiveShadow=true;
- parent.add(m);
- return m;
+ m.position.set(x,y,z);m.scale.set(sx,sy,sz);
+ m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
-
 function box(parent,x,y,z,sx,sy,sz,material){
  const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);
- m.position.set(x,y,z);
- m.castShadow=true;
- m.receiveShadow=true;
- parent.add(m);
- return m;
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
 }
-
 function cylinder(parent,x,y,z,r1,r2,h,material){
  const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,32),material);
- m.position.set(x,y,z);
- m.castShadow=true;
- parent.add(m);
- return m;
+ m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
 }
 
 /* GARDEN */
-
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(45,45),grass);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-.05;
-ground.receiveShadow=true;
-scene.add(ground);
-
-for(let i=0;i<55;i++){
- const x=(Math.random()-.5)*30;
- const z=(Math.random()-.5)*25;
- const patch=sphere(scene,x,-.015,z,.4,.018,.32,
-  mat(i%2?0x91ce68:0x78bd58));
- patch.castShadow=false;
-}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(45,45),mat(0x78bd58));
+ground.rotation.x=-Math.PI/2;ground.position.y=-.05;
+ground.receiveShadow=true;scene.add(ground);
 
 function tree(x,z){
  cylinder(scene,x,.8,z,.22,.28,1.6,mat(0x91603c));
@@ -158,103 +122,50 @@ function tree(x,z){
  sphere(scene,x-.45,1.85,z+.15,.55,.65,.55,mat(0x67b85b));
  sphere(scene,x+.48,2.05,z-.1,.58,.65,.55,mat(0x73c363));
 }
-tree(-7,-5);
-tree(7,-6);
-tree(-8,3);
-tree(8,3);
+tree(-7,-5);tree(7,-6);tree(-8,3);tree(8,3);
 
 for(let i=0;i<20;i++){
- const x=(Math.random()-.5)*18;
- const z=(Math.random()-.5)*15;
+ const x=(Math.random()-.5)*18,z=(Math.random()-.5)*15;
  if(Math.abs(x)<2.5&&z>-.5&&z<4)continue;
  cylinder(scene,x,.13,z,.025,.025,.26,mat(0x398747));
  sphere(scene,x,.29,z,.12,.12,.12,
-  mat([0xffd64a,0xff82a8,0xffffff,0x9a83df][i%4]));
+ mat([0xffd64a,0xff82a8,0xffffff,0x9a83df][i%4]));
 }
 
 /* DOGHOUSE */
-
-const house=new THREE.Group();
-house.position.set(4,0,-3);
-scene.add(house);
-
+const house=new THREE.Group();house.position.set(4,0,-3);scene.add(house);
 box(house,0,.85,0,2.4,1.7,1.8,mat(0xe6a45e));
 box(house,0,.55,.92,.85,1.1,.08,darkBrown);
-
-const roofMat=mat(0xb9413e);
-const roofLeft=box(house,-.55,1.93,0,1.55,.22,2.15,roofMat);
-roofLeft.rotation.z=.55;
-const roofRight=box(house,.55,1.93,0,1.55,.22,2.15,roofMat);
-roofRight.rotation.z=-.55;
+const roof1=box(house,-.55,1.93,0,1.55,.22,2.15,mat(0xb9413e));
+roof1.rotation.z=.55;
+const roof2=box(house,.55,1.93,0,1.55,.22,2.15,mat(0xb9413e));
+roof2.rotation.z=-.55;
 box(house,0,2.34,0,.18,.18,2.25,mat(0x91332f));
-box(house,0,2.12,1.03,1,.3,.08,cream);
 
 /* FOOD BOWL */
-
-const bowl=new THREE.Group();
-bowl.position.set(-2,.02,4.45);
-scene.add(bowl);
-
-const bowlMat=mat(0x4e9ed0,.35);
-const bowlMesh=new THREE.Mesh(
- new THREE.CylinderGeometry(.58,.43,.28,48,1,true),bowlMat
-);
-bowlMesh.position.y=.15;
-bowlMesh.castShadow=true;
-bowl.add(bowlMesh);
-
-const bowlBottom=new THREE.Mesh(
- new THREE.CircleGeometry(.43,48),mat(0x3985bd)
-);
-bowlBottom.rotation.x=-Math.PI/2;
-bowlBottom.position.y=.025;
-bowl.add(bowlBottom);
-
-const rim=new THREE.Mesh(
- new THREE.TorusGeometry(.53,.055,12,48),white
-);
-rim.rotation.x=Math.PI/2;
-rim.position.y=.29;
-bowl.add(rim);
+const bowl=new THREE.Group();bowl.position.set(-2,.02,4.45);scene.add(bowl);
+const bowlMesh=new THREE.Mesh(new THREE.CylinderGeometry(.58,.43,.28,48,1,true),mat(0x4e9ed0));
+bowlMesh.position.y=.15;bowlMesh.castShadow=true;bowl.add(bowlMesh);
+const bowlBottom=new THREE.Mesh(new THREE.CircleGeometry(.43,48),mat(0x3985bd));
+bowlBottom.rotation.x=-Math.PI/2;bowlBottom.position.y=.025;bowl.add(bowlBottom);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(.53,.055,12,48),white);
+rim.rotation.x=Math.PI/2;rim.position.y=.29;bowl.add(rim);
 
 /* TOYS */
-
-const ball=new THREE.Group();
-scene.add(ball);
-ball.position.set(2,.32,2.2);
+const ball=new THREE.Group();scene.add(ball);ball.position.set(2,.32,2.2);
 sphere(ball,0,0,0,.32,.32,.32,mat(0xff704d));
-
 for(let i=0;i<3;i++){
- const stripe=new THREE.Mesh(
-  new THREE.TorusGeometry(.325,.035,8,32),white
- );
- stripe.rotation.y=i*Math.PI/3;
- ball.add(stripe);
+ const s=new THREE.Mesh(new THREE.TorusGeometry(.325,.035,8,32),white);
+ s.rotation.y=i*Math.PI/3;ball.add(s);
 }
-
-const frisbee=new THREE.Group();
-scene.add(frisbee);
-frisbee.position.set(-.2,.25,-1.5);
-
-const disc=new THREE.Mesh(
- new THREE.CylinderGeometry(.43,.43,.09,48),mat(0x38a9df,.35)
-);
-disc.castShadow=true;
-frisbee.add(disc);
-
-const discRim=new THREE.Mesh(
- new THREE.TorusGeometry(.39,.045,12,48),mat(0xf5d45b)
-);
-discRim.rotation.x=Math.PI/2;
-discRim.position.y=.05;
-frisbee.add(discRim);
+const frisbee=new THREE.Group();scene.add(frisbee);frisbee.position.set(-.2,.25,-1.5);
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.09,48),mat(0x38a9df));
+disc.castShadow=true;frisbee.add(disc);
+const discRim=new THREE.Mesh(new THREE.TorusGeometry(.39,.045,12,48),gold);
+discRim.rotation.x=Math.PI/2;discRim.position.y=.05;frisbee.add(discRim);
 
 /* TEDDY */
-
-const teddy=new THREE.Group();
-scene.add(teddy);
-teddy.position.set(-4,0,2);
-
+const teddy=new THREE.Group();scene.add(teddy);teddy.position.set(-4,0,2);
 sphere(teddy,0,.42,0,.34,.4,.28,brown);
 sphere(teddy,0,.88,0,.3,.3,.27,brown);
 sphere(teddy,-.24,1.12,0,.13,.15,.12,brown);
@@ -265,435 +176,257 @@ sphere(teddy,.1,.93,.25,.035,.04,.025,black);
 sphere(teddy,0,.83,.34,.045,.04,.025,black);
 
 /* BATH TUB */
-
-const tub=new THREE.Group();
-scene.add(tub);
-tub.position.set(-4,0,-2);
-
-// Low, open tub wall
-const tubBody=new THREE.Mesh(
- new THREE.CylinderGeometry(1.7,1.58,.48,64,1,true),
- mat(0x65bde5)
-);
-tubBody.position.y=.27;
-tubBody.castShadow=true;
-tub.add(tubBody);
-
-// Tub floor
-const tubFloor=new THREE.Mesh(
- new THREE.CircleGeometry(1.58,64),mat(0x8bd6e9)
-);
-tubFloor.rotation.x=-Math.PI/2;
-tubFloor.position.y=.035;
-tub.add(tubFloor);
-
-// Water layer
-const tubWater=new THREE.Mesh(
- new THREE.CircleGeometry(1.55,64),mat(0x9de8f5,.3)
-);
-tubWater.rotation.x=-Math.PI/2;
-tubWater.position.y=.32;
-tubWater.visible=false;
-tub.add(tubWater);
-
-// Tub rim
-const tubRim=new THREE.Mesh(
- new THREE.TorusGeometry(1.65,.07,12,64),white
-);
-tubRim.rotation.x=Math.PI/2;
-tubRim.position.y=.52;
-tub.add(tubRim);
-
-// Bubbles
+const tub=new THREE.Group();scene.add(tub);tub.position.set(-4,0,-2);
+const tubBody=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.58,.48,64,1,true),mat(0x65bde5));
+tubBody.position.y=.27;tubBody.castShadow=true;tub.add(tubBody);
+const tubFloor=new THREE.Mesh(new THREE.CircleGeometry(1.58,64),mat(0x8bd6e9));
+tubFloor.rotation.x=-Math.PI/2;tubFloor.position.y=.035;tub.add(tubFloor);
+const tubWater=new THREE.Mesh(new THREE.CircleGeometry(1.55,64),mat(0x9de8f5,.3));
+tubWater.rotation.x=-Math.PI/2;tubWater.position.y=.32;
+tubWater.visible=false;tub.add(tubWater);
+const tubRim=new THREE.Mesh(new THREE.TorusGeometry(1.65,.07,12,64),white);
+tubRim.rotation.x=Math.PI/2;tubRim.position.y=.52;tub.add(tubRim);
 const bubbles=[];
 for(let i=0;i<18;i++){
- const b=sphere(tub,(Math.random()-.5)*2.4,
-  .55+Math.random()*.8,(Math.random()-.5)*2.4,
-  .07,.07,.07,white);
- b.visible=false;
- bubbles.push(b);
+ const b=sphere(tub,(Math.random()-.5)*2.4,.55+Math.random()*.8,
+ (Math.random()-.5)*2.4,.07,.07,.07,white);
+ b.visible=false;bubbles.push(b);
 }
 
 /* BUDDY */
-
-const buddy=new THREE.Group();
-scene.add(buddy);
-buddy.position.set(0,0,2.5);
-
-const body=new THREE.Group();
-buddy.add(body);
-
+const buddy=new THREE.Group();scene.add(buddy);buddy.position.set(0,0,2.5);
+const body=new THREE.Group();buddy.add(body);
 sphere(body,0,.92,0,.75,.65,1.02,cream);
 sphere(body,0,1.05,-.25,.68,.58,.78,cream);
 sphere(body,0,.85,.78,.43,.48,.18,white);
 
-// Legs
 const legs=[];
 for(const x of [-.46,.46]){
  for(const z of [-.58,.58]){
-  const pivot=new THREE.Group();
-  pivot.position.set(x,.65,z);
-  body.add(pivot);
-  sphere(pivot,0,-.3,0,.19,.43,.2,brown);
-  sphere(pivot,0,-.57,.06,.24,.14,.29,cream);
-  legs.push(pivot);
+  const p=new THREE.Group();p.position.set(x,.65,z);body.add(p);
+  sphere(p,0,-.3,0,.19,.43,.2,brown);
+  sphere(p,0,-.57,.06,.24,.14,.29,cream);legs.push(p);
  }
 }
-
-// Tail
-const tail=new THREE.Group();
-tail.position.set(0,1.25,-.85);
-body.add(tail);
+const tail=new THREE.Group();tail.position.set(0,1.25,-.85);body.add(tail);
 sphere(tail,0,.2,-.2,.17,.19,.2,brown);
 sphere(tail,0,.48,-.43,.15,.22,.17,cream);
 
-// Head
-const head=new THREE.Group();
-head.position.set(0,1.55,.65);
-body.add(head);
-
+const head=new THREE.Group();head.position.set(0,1.55,.65);body.add(head);
 sphere(head,0,0,.12,.64,.62,.62,cream);
 sphere(head,0,-.22,.65,.39,.27,.38,cream);
-
-// Nose
 sphere(head,0,-.12,.96,.16,.12,.13,black);
 sphere(head,-.07,-.17,1.055,.035,.025,.025,white);
 
-// Eyes and movable eyelids
-const eyes=[];
 const eyelids=[];
 for(const x of [-.25,.25]){
- const eye=sphere(head,x,.12,.66,.105,.14,.075,white);
+ sphere(head,x,.12,.66,.105,.14,.075,white);
  sphere(head,x,.105,.724,.06,.085,.04,black);
  sphere(head,x-.018,.14,.76,.022,.028,.015,white);
  const lid=sphere(head,x,.13,.74,.108,.001,.08,cream);
- eyes.push(eye);
  eyelids.push(lid);
 }
-
-// Eyebrows
 const brows=[];
 for(const x of [-.25,.25]){
- const brow=sphere(head,x,.34,.69,.145,.045,.055,darkBrown);
- brow.rotation.z=x<0?-.16:.16;
- brows.push(brow);
+ const b=sphere(head,x,.34,.69,.145,.045,.055,darkBrown);
+ b.rotation.z=x<0?-.16:.16;brows.push(b);
 }
-
-// Mouth and tongue
 const mouth=sphere(head,0,-.38,.91,.16,.065,.045,black);
 const tongue=sphere(head,0,-.43,.95,.075,.045,.025,pink);
-
-// Ears
 const ears=[];
 for(const x of [-.52,.52]){
- const ear=sphere(head,x,-.12,.02,.23,.48,.19,brown);
- ear.rotation.z=x<0?-.35:.35;
- ears.push(ear);
+ const e=sphere(head,x,-.12,.02,.23,.48,.19,brown);
+ e.rotation.z=x<0?-.35:.35;ears.push(e);
  sphere(head,x,-.23,.18,.13,.29,.045,pink);
 }
-
-// Collar
-const collar=new THREE.Mesh(
- new THREE.TorusGeometry(.48,.075,12,48),red
-);
-collar.rotation.x=Math.PI/2;
-collar.position.set(0,-.43,.2);
-head.add(collar);
+const collar=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,12,48),red);
+collar.rotation.x=Math.PI/2;collar.position.set(0,-.43,.2);head.add(collar);
 sphere(head,0,-.55,.68,.13,.15,.07,gold);
 sphere(head,0,-.55,.74,.055,.06,.025,red);
 
-// Rounded forehead fur
-for(let i=0;i<5;i++){
- sphere(head,(i-2)*.13,.48+Math.sin(i)*.025,.35,
-  .09,.13,.1,cream);
-}
-
 /* FOOD MODELS */
-
-const foodGroup=new THREE.Group();
-scene.add(foodGroup);
+const foodGroup=new THREE.Group();scene.add(foodGroup);
 foodGroup.position.set(-2,.34,4.45);
 let foodObject=null;
-
-function clearFood(){
- while(foodGroup.children.length)
-  foodGroup.remove(foodGroup.children[0]);
-}
-
+function clearFood(){while(foodGroup.children.length)foodGroup.remove(foodGroup.children[0]);}
 function makeBone(){
  const g=new THREE.Group();
- const shaft=new THREE.Mesh(
-  new THREE.CapsuleGeometry(.105,.55,8,16),cream
- );
- shaft.rotation.z=Math.PI/2;
- g.add(shaft);
+ const shaft=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.55,8,16),cream);
+ shaft.rotation.z=Math.PI/2;g.add(shaft);
  for(const x of [-.37,.37]){
   sphere(g,x,0,0,.17,.16,.15,white);
   sphere(g,x,.13,0,.13,.13,.13,white);
  }
  return g;
 }
-
 function makeMeat(){
  const g=new THREE.Group();
  sphere(g,0,0,0,.36,.19,.28,mat(0xb94e39));
- sphere(g,.25,.08,.02,.13,.12,.14,mat(0xe7a0a0));
- return g;
+ sphere(g,.25,.08,.02,.13,.12,.14,mat(0xe7a0a0));return g;
 }
-
 function makeCookie(){
  const g=new THREE.Group();
  cylinder(g,0,0,0,.28,.28,.12,mat(0xd99a48));
  for(let i=0;i<5;i++){
-  sphere(g,Math.cos(i*1.25)*.15,.07,
-   Math.sin(i*1.25)*.15,.035,.025,.035,darkBrown);
+  sphere(g,Math.cos(i*1.25)*.15,.07,Math.sin(i*1.25)*.15,
+   .035,.025,.035,darkBrown);
  }
  return g;
 }
 
 /* GAME STATE */
-
-let action="idle";
-let target=null;
-let actionTime=0;
-let walkPhase=0;
+let action="idle",target=null,actionTime=0,walkPhase=0;
 let happy=80,hunger=70,clean=90;
-let chaseObject=null;
-let chaseCount=0;
-let chaseElapsed=0;
-let bathStage="none";
-let draggedObject=null;
-let dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-.3);
-let dragOffset=new THREE.Vector3();
-let blinkTime=0;
-let blinkAmount=0;
+let chaseObject=null,chaseCount=0,chaseElapsed=0;
+let blinkTime=0,blinkAmount=0;
+let bathLocked=false;
 
 const clock=new THREE.Clock();
 const message=document.getElementById("message");
-
-function say(text){message.textContent=text;}
-
+function say(s){message.textContent=s;}
 function updateStats(){
  document.getElementById("happy").textContent=Math.round(happy);
  document.getElementById("hunger").textContent=Math.round(hunger);
  document.getElementById("clean").textContent=Math.round(clean);
 }
+function setAction(a){action=a;actionTime=0;target=null;}
+function goTo(x,z,a){target=new THREE.Vector3(x,0,z);action=a;actionTime=0;}
 
-function setAction(a){
- action=a;
- actionTime=0;
- target=null;
-}
-
-function goTo(x,z,a){
- target=new THREE.Vector3(x,0,z);
- action=a;
- actionTime=0;
-}
-
-/* FEEDING */
-
+/* FEED */
 window.feed=function(type){
- if(action==="sleep"){
-  say("Wake Buddy up first!");
-  return;
+ if(action==="sleep"){say("Wake Buddy up first!");return;}
+ if(["bath","scrub","rinse","dry","toBath"].includes(action)){
+  say("Finish Buddy's bath first!");return;
  }
- if(["bath","scrub","rinse","dry"].includes(action)){
-  say("Finish Buddy's bath first!");
-  return;
- }
-
  clearFood();
- foodObject=type==="Bone"?makeBone():
-  type==="Meat"?makeMeat():makeCookie();
+ foodObject=type==="Bone"?makeBone():type==="Meat"?makeMeat():makeCookie();
  foodGroup.add(foodObject);
- foodObject.scale.setScalar(1);
  foodObject.position.set(0,.08,0);
-
- // Approach the bowl from behind it.
  goTo(-2,2.35,"toEat");
  say("Buddy is coming for his "+type.toLowerCase()+"!");
 };
 
 /* TOYS */
-
 function startChase(object,type){
- chaseObject=object;
- chaseCount=0;
- chaseElapsed=0;
+ bathLocked=false;chaseObject=object;chaseCount=0;chaseElapsed=0;
  goTo(object.position.x,object.position.z,"chase");
  say("Buddy is chasing the "+type+"!");
 }
-
-window.throwBall=function(){
- if(action==="sleep")return;
- startChase(ball,"ball");
-};
-
-window.throwFrisbee=function(){
- if(action==="sleep")return;
- startChase(frisbee,"frisbee");
-};
-
+window.throwBall=function(){if(action!=="sleep")startChase(ball,"ball");};
+window.throwFrisbee=function(){if(action!=="sleep")startChase(frisbee,"frisbee");};
 window.playTeddy=function(){
  if(action==="sleep")return;
- goTo(-4,2.2,"toTeddy");
- say("Buddy is going to play with his teddy!");
+ if(bathLocked){say("Buddy is having his bath!");return;}
+ goTo(-4,2.2,"toTeddy");say("Buddy is going to play with his teddy!");
 };
 
-/* BATH CONTROLS */
-
-window.goBath=function(){
- if(action==="sleep"){
-  say("Wake Buddy up first!");
-  return;
- }
- bathStage="none";
- tubWater.visible=false;
- bubbles.forEach(b=>b.visible=false);
-
- // Move Buddy into the middle of the tub.
- goTo(-4,-2,"toBath");
- say("Buddy is going into his bath!");
-};
-
-window.scrubBuddy=function(){
- if(action!=="bath"){
-  say("First press Bath and wait for Buddy to enter the tub!");
-  return;
- }
- bathStage="scrub";
- action="scrub";
- actionTime=0;
+/* BATH ROUTINE */
+function lockInTub(){
+ bathLocked=true;
  target=null;
+ buddy.position.set(-4,0,-2);
+ buddy.rotation.set(0,0,0);
+}
+window.goBath=function(){
+ if(action==="sleep"){say("Wake Buddy up first!");return;}
+ if(bathLocked){say("Buddy is already in the bath!");return;}
+ target=null;
+ action="toBath";actionTime=0;
+ say("Buddy is walking into his bath!");
+};
+window.scrubBuddy=function(){
+ if(!bathLocked){say("Press Bath and wait for Buddy to enter the tub!");return;}
+ action="scrub";actionTime=0;target=null;lockInTub();
  say("Scrub scrub! Buddy is getting clean!");
 };
-
 window.rinseBuddy=function(){
- if(action!=="bath"){
-  say("First press Bath and wait for Buddy to enter the tub!");
-  return;
- }
- bathStage="rinse";
- action="rinse";
- actionTime=0;
- target=null;
- tubWater.visible=true;
- bubbles.forEach(b=>b.visible=true);
+ if(!bathLocked){say("Buddy must be in the tub first!");return;}
+ action="rinse";actionTime=0;target=null;lockInTub();
+ tubWater.visible=true;bubbles.forEach(b=>b.visible=true);
  say("Rinsing Buddy with clean water!");
 };
-
 window.dryBuddy=function(){
- if(action!=="bath"){
-  say("Buddy needs to be in the tub first!");
-  return;
- }
- bathStage="dry";
- action="dry";
- actionTime=0;
- target=null;
+ if(!bathLocked){say("Buddy must be in the tub first!");return;}
+ action="dry";actionTime=0;target=null;lockInTub();
  say("Drying Buddy! Shake shake shake!");
 };
 
+/* SLEEP */
 window.sleepBuddy=function(){
- setAction("sleep");
- say("Sweet dreams, Buddy!");
+ if(bathLocked){say("Finish Buddy's bath first!");return;}
+ setAction("sleep");say("Sweet dreams, Buddy!");
 };
-
 window.wakeBuddy=function(){
- if(action==="sleep"){
-  setAction("wake");
-  say("Good morning, Buddy!");
- }else{
-  say("Buddy is already awake!");
- }
+ if(action==="sleep"){setAction("wake");say("Good morning, Buddy!");}
+ else say("Buddy is already awake!");
 };
 
-/* MOUSE AND TOUCH INTERACTION */
-
+/* POINTER DRAGGING */
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
+const dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-.3);
 const dragPoint=new THREE.Vector3();
+const dragOffset=new THREE.Vector3();
+let draggedObject=null;
 
 function pointerRay(e){
  pointer.x=e.clientX/innerWidth*2-1;
  pointer.y=-(e.clientY/innerHeight)*2+1;
  raycaster.setFromCamera(pointer,camera);
 }
-
 renderer.domElement.addEventListener("pointerdown",e=>{
- if(e.clientY>innerHeight-125)return;
- if(action==="sleep")return;
-
+ if(e.clientY>innerHeight-125||action==="sleep"||bathLocked)return;
  pointerRay(e);
-
  const hits=raycaster.intersectObjects([ball,frisbee],true);
-
  if(hits.length){
   draggedObject=hits[0].object;
-  while(draggedObject.parent&&draggedObject.parent!==scene){
+  while(draggedObject.parent&&draggedObject.parent!==scene)
    draggedObject=draggedObject.parent;
-  }
   raycaster.ray.intersectPlane(dragPlane,dragPoint);
   dragOffset.copy(draggedObject.position).sub(dragPoint);
   renderer.domElement.setPointerCapture(e.pointerId);
-  say("Move the toy, then release it for Buddy!");
-  e.preventDefault();
-  return;
+  e.preventDefault();return;
  }
-
- const teddyHits=raycaster.intersectObject(teddy,true);
- if(teddyHits.length){
-  window.playTeddy();
-  return;
- }
-
- const groundHits=raycaster.intersectObject(ground);
- if(groundHits.length){
-  const p=groundHits[0].point;
-  goTo(
-   THREE.MathUtils.clamp(p.x,-8,8),
-   THREE.MathUtils.clamp(p.z,-7,7),
-   "walk"
-  );
+ const th=raycaster.intersectObject(teddy,true);
+ if(th.length){window.playTeddy();return;}
+ if(bathLocked)return;
+ const gh=raycaster.intersectObject(ground);
+ if(gh.length){
+  const p=gh[0].point;
+  goTo(THREE.MathUtils.clamp(p.x,-8,8),
+   THREE.MathUtils.clamp(p.z,-7,7),"walk");
   say("Buddy is coming!");
  }
 });
-
 renderer.domElement.addEventListener("pointermove",e=>{
  if(!draggedObject)return;
  pointerRay(e);
  if(raycaster.ray.intersectPlane(dragPlane,dragPoint)){
-  draggedObject.position.x=THREE.MathUtils.clamp(
-   dragPoint.x+dragOffset.x,-7,7);
-  draggedObject.position.z=THREE.MathUtils.clamp(
-   dragPoint.z+dragOffset.z,-7,7);
+  draggedObject.position.x=THREE.MathUtils.clamp(dragPoint.x+dragOffset.x,-7,7);
+  draggedObject.position.z=THREE.MathUtils.clamp(dragPoint.z+dragOffset.z,-7,7);
  }
 });
-
 renderer.domElement.addEventListener("pointerup",()=>{
  if(draggedObject){
-  const object=draggedObject;
-  draggedObject=null;
-  startChase(object,object===ball?"ball":"frisbee");
+  const obj=draggedObject;draggedObject=null;
+  startChase(obj,obj===ball?"ball":"frisbee");
  }
 });
 
-/* ANIMATION */
-
+/* MAIN ANIMATION */
 function animate(){
  requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04);
- const t=clock.elapsedTime;
+ const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+ actionTime+=dt;
 
  let moving=false;
 
- // Smooth movement
- if(target){
-  const dx=target.x-buddy.position.x;
-  const dz=target.z-buddy.position.z;
-  const dist=Math.hypot(dx,dz);
+ // Only the walking and approach states may use the movement system.
+ const canWalk=["walk","toEat","toBath","toTeddy","chase"].includes(action);
 
+ if(canWalk&&target&&!bathLocked){
+  const dx=target.x-buddy.position.x,dz=target.z-buddy.position.z;
+  const dist=Math.hypot(dx,dz);
   if(dist>.12){
    moving=true;
    const speed=action==="chase"?3.7:2.3;
@@ -701,240 +434,161 @@ function animate(){
    buddy.position.z+=(dz/dist)*speed*dt;
    buddy.rotation.y=Math.atan2(dx,dz);
   }else{
-   buddy.position.x=target.x;
-   buddy.position.z=target.z;
-   target=null;
+   buddy.position.x=target.x;buddy.position.z=target.z;target=null;
 
    if(action==="toEat"){
-    action="eat";
-    actionTime=0;
-    buddy.rotation.y=0;
+    action="eat";actionTime=0;buddy.rotation.y=0;
     say("Yum! Buddy is eating!");
-   }
-   else if(action==="toBath"){
-    action="bath";
-    actionTime=0;
-    bathStage="none";
-    buddy.rotation.y=0;
+   }else if(action==="toBath"){
+    lockInTub();action="bath";actionTime=0;
     say("Buddy is in his bath! Choose Scrub, Rinse or Dry.");
-   }
-   else if(action==="toTeddy"){
-    action="teddy";
-    actionTime=0;
-    say("Buddy found his teddy!");
-   }
-   else if(action==="walk"){
-    action="idle";
-    actionTime=0;
-    say("Buddy is exploring the garden.");
-   }
-   else if(action==="chase"){
+   }else if(action==="toTeddy"){
+    action="teddy";actionTime=0;say("Buddy found his teddy!");
+   }else if(action==="walk"){
+    action="idle";actionTime=0;say("Buddy is exploring the garden.");
+   }else if(action==="chase"){
     chaseCount++;
     if(chaseCount>=2){
-     action="idle";
-     actionTime=0;
-     happy=Math.min(100,happy+15);
-     updateStats();
-     say("Well done, Buddy! You caught it!");
+     action="idle";actionTime=0;happy=Math.min(100,happy+15);
+     updateStats();say("Well done, Buddy! You caught it!");
     }else{
      const obj=chaseObject||ball;
-     obj.position.x=THREE.MathUtils.clamp(
-      buddy.position.x+(Math.random()-.5)*3,-6,6);
-     obj.position.z=THREE.MathUtils.clamp(
-      buddy.position.z-1.5-Math.random()*2,-6,6);
-     obj.position.y=obj===frisbee?.25:.32;
+     obj.position.x=THREE.MathUtils.clamp(buddy.position.x+(Math.random()-.5)*3,-6,6);
+     obj.position.z=THREE.MathUtils.clamp(buddy.position.z-1.5-Math.random()*2,-6,6);
      target=new THREE.Vector3(obj.position.x,0,obj.position.z);
     }
    }
   }
  }
 
- // Walking gait
+ // Walking legs
  if(moving){
   walkPhase+=dt*(action==="chase"?15:10);
-  legs.forEach((leg,i)=>{
-   leg.rotation.x=Math.sin(walkPhase+(i%2)*Math.PI)*.55;
-  });
+  legs.forEach((l,i)=>l.rotation.x=Math.sin(walkPhase+(i%2)*Math.PI)*.55);
   buddy.position.y=Math.abs(Math.sin(walkPhase*2))*.065;
  }else{
-  legs.forEach(l=>{
-   l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,8,dt);
-  });
-  buddy.position.y=THREE.MathUtils.damp(buddy.position.y,0,7,dt);
+  legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,8,dt));
+  if(!bathLocked&&action!=="sleep")
+   buddy.position.y=THREE.MathUtils.damp(buddy.position.y,0,7,dt);
  }
 
- // Breathing, tail and ears
  body.scale.y=1+Math.sin(t*2.4)*.012;
  tail.rotation.x=Math.sin(t*7)*.2;
  tail.rotation.y=Math.sin(t*6)*.45;
- ears.forEach((e,i)=>{
-  e.rotation.z=(i===0?-.35:.35)+Math.sin(t*5+i)*.04;
- });
+ ears.forEach((e,i)=>e.rotation.z=(i===0?-.35:.35)+Math.sin(t*5+i)*.04);
 
- // Automatic blinking
+ // Blink
  blinkTime+=dt;
- if(blinkTime>3.5+Math.random()*2){
-  blinkTime=0;
-  blinkAmount=.16;
- }
+ if(blinkTime>3.5+Math.random()*2){blinkTime=0;blinkAmount=.16;}
  blinkAmount=Math.max(0,blinkAmount-dt*3);
- eyelids.forEach(l=>{
-  l.scale.y=.001+blinkAmount;
- });
+ eyelids.forEach(l=>l.scale.y=.001+blinkAmount);
 
- // Facial expression
+ // Expression
  const eating=action==="eat";
- const washing=["scrub","rinse","dry"].includes(action);
- const happyFace=action==="teddy"||action==="chase";
-
+ const playful=action==="teddy"||action==="chase";
  brows.forEach((b,i)=>{
   const side=i===0?-1:1;
-  b.position.y=.34+(eating?.035:0)+(happyFace?.045:0);
-  b.rotation.z=side*(.16+(washing?.08:0));
+  b.position.y=.34+(eating?.035:0)+(playful?.045:0);
+  b.rotation.z=side*.16;
  });
-
  mouth.scale.y=eating?.09:.065;
- tongue.visible=eating||happyFace;
- tongue.scale.y=eating?.07:.045;
+ tongue.visible=eating||playful;
 
- // Default head reset
- if(!["eat","sleep","scrub","rinse","dry","bath"].includes(action)){
+ // Keep Buddy in the tub every single frame.
+ if(bathLocked){
+  target=null;
+  buddy.position.x=-4;
+  buddy.position.z=-2;
+  buddy.position.y=0;
+  buddy.rotation.set(0,0,0);
+ }
+
+ if(action==="eat"){
+  buddy.rotation.y=0;
+  head.rotation.x=.5+Math.sin(t*10)*.07;
+  head.position.y=1.48+Math.sin(t*10)*.025;
+  if(foodObject)foodObject.scale.setScalar(Math.max(.01,1-actionTime/4));
+  if(actionTime>4){
+   clearFood();foodObject=null;
+   hunger=Math.min(100,hunger+30);
+   happy=Math.min(100,happy+5);updateStats();
+   setAction("idle");head.rotation.x=0;head.position.y=1.55;
+   say("That was delicious! Thanks!");
+  }
+ }else{
   head.rotation.x=THREE.MathUtils.damp(head.rotation.x,0,6,dt);
   head.position.y=THREE.MathUtils.damp(head.position.y,1.55,6,dt);
  }
 
- /* FEEDING */
-
- if(action==="eat"){
-  // Face camera while bending down to the food.
-  buddy.rotation.y=0;
-  head.rotation.x=.5+Math.sin(t*10)*.07;
-  head.position.y=1.48+Math.sin(t*10)*.025;
-
-  if(foodObject){
-   foodObject.scale.setScalar(Math.max(.01,1-actionTime/4));
-  }
-
-  if(actionTime>4){
-   clearFood();
-   foodObject=null;
-   hunger=Math.min(100,hunger+30);
-   happy=Math.min(100,happy+5);
-   updateStats();
-   setAction("idle");
-   head.rotation.x=0;
-   head.position.y=1.55;
-   say("That was delicious! Thanks!");
-  }
- }
-
- /* TEDDY */
-
  if(action==="teddy"){
   head.rotation.x=.15+Math.sin(t*8)*.1;
   if(actionTime>5){
-   happy=Math.min(100,happy+12);
-   updateStats();
-   setAction("idle");
-   say("Buddy loves his teddy!");
+   happy=Math.min(100,happy+12);updateStats();
+   setAction("idle");say("Buddy loves his teddy!");
   }
  }
 
- /* BATH: STAY IN THE TUB */
-
+ // Bath: all these states remain locked in the tub.
  if(["bath","scrub","rinse","dry"].includes(action)){
-  // Lock Buddy's position and direction throughout the bath.
-  buddy.position.x=-4;
-  buddy.position.z=-2;
-  buddy.rotation.set(0,0,0);
-  head.rotation.x=0;
-  head.position.y=1.55;
+  lockInTub();
  }
 
- // Scrubbing animation
  if(action==="scrub"){
-  head.rotation.x=Math.sin(t*10)*.04;
   body.rotation.z=Math.sin(t*8)*.025;
-  tail.rotation.y=Math.sin(t*10)*.15;
+  head.rotation.x=Math.sin(t*10)*.04;
   if(actionTime>4){
-   body.rotation.z=0;
-   setAction("bath");
-   say("Scrubbing finished! Press Rinse next.");
+   body.rotation.z=0;action="bath";actionTime=0;
+   lockInTub();say("Scrubbing finished! Press Rinse next.");
   }
  }
 
- // Rinsing animation
  if(action==="rinse"){
-  head.rotation.x=Math.sin(t*7)*.035;
   bubbles.forEach((b,i)=>{
    b.position.y=.55+((t*.5+i*.13)%1)*.8;
-   b.position.x=Math.sin(t*2+i)*.65;
-   b.visible=true;
+   b.position.x=Math.sin(t*2+i)*.65;b.visible=true;
   });
   if(actionTime>4){
-   setAction("bath");
-   clean=Math.min(100,clean+25);
-   updateStats();
+   action="bath";actionTime=0;lockInTub();
+   clean=Math.min(100,clean+25);updateStats();
    say("Buddy is rinsed! Press Dry next.");
   }
  }
 
- // Drying: shake without leaving the tub
  if(action==="dry"){
   body.rotation.z=Math.sin(t*23)*.16;
   head.rotation.z=Math.sin(t*23)*.2;
   tail.rotation.y=Math.sin(t*25)*.8;
   if(actionTime>3){
-   body.rotation.z=0;
-   head.rotation.z=0;
-   tubWater.visible=false;
-   bubbles.forEach(b=>b.visible=false);
-   clean=Math.min(100,clean+15);
-   happy=Math.min(100,happy+8);
-   updateStats();
-   setAction("bath");
+   body.rotation.z=0;head.rotation.z=0;
+   tubWater.visible=false;bubbles.forEach(b=>b.visible=false);
+   clean=Math.min(100,clean+15);happy=Math.min(100,happy+8);
+   updateStats();action="bath";actionTime=0;lockInTub();
    say("Buddy is clean, dry and happy! He is still in the tub.");
   }
  }
 
- // Sleep and wake
  if(action==="sleep"){
   buddy.rotation.z=THREE.MathUtils.damp(buddy.rotation.z,-.15,4,dt);
   buddy.position.y=THREE.MathUtils.damp(buddy.position.y,-.2,4,dt);
   head.rotation.x=.25;
- }else if(action==="wake"){
+ }
+ if(action==="wake"){
   buddy.rotation.z=THREE.MathUtils.damp(buddy.rotation.z,0,5,dt);
   buddy.position.y=THREE.MathUtils.damp(buddy.position.y,0,5,dt);
   head.rotation.x=0;
-  if(actionTime>1.3){
-   setAction("idle");
-   say("Buddy is ready for adventure!");
-  }
+  if(actionTime>1.3){setAction("idle");say("Buddy is ready for adventure!");}
  }
 
- // Toy movement
  if(action==="chase"&&chaseObject){
-  chaseElapsed+=dt;
-  chaseObject.rotation.y+=dt*5;
-  if(chaseObject===ball){
-   chaseObject.rotation.x+=dt*4;
-  }else{
-   chaseObject.rotation.x=Math.sin(t*12)*.12;
-   chaseObject.position.y=.25+Math.abs(Math.sin(t*8))*.35;
-  }
-  if(chaseElapsed>18){
-   target=null;
-   action="idle";
-   actionTime=0;
-   say("Great chasing, Buddy!");
-  }
+  chaseElapsed+=dt;chaseObject.rotation.y+=dt*5;
+  if(chaseObject===ball)chaseObject.rotation.x+=dt*4;
+  else chaseObject.position.y=.25+Math.abs(Math.sin(t*8))*.35;
+  if(chaseElapsed>18){target=null;action="idle";actionTime=0;say("Great chasing, Buddy!");}
  }
 
  renderer.render(scene,camera);
 }
 animate();
-
-/* STATS */
 
 setInterval(()=>{
  if(action!=="sleep"){
@@ -944,8 +598,6 @@ setInterval(()=>{
   updateStats();
  }
 },12000);
-
-/* RESIZE */
 
 window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
