@@ -3,888 +3,466 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buddy's Puppy World</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buddy's Puppy World 2.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#b8e9ff;color:#493b31;font-family:Arial,sans-serif}
-header{text-align:center;background:#fff4d8;padding:8px}
-h1{font-size:23px;margin:3px}
-header p{margin:3px;font-size:13px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:10px;padding:10px;max-width:1100px;margin:auto}
-#game{height:calc(100vh - 105px);min-height:430px;border-radius:18px;overflow:hidden;background:#9bdcff}
-#game canvas{display:block;width:100%;height:100%;touch-action:none}
-.panel{background:#fff8e8;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:7px}
-.panel h3{font-size:16px;margin:5px 0;text-align:center}
-button{border:0;border-radius:12px;padding:11px 7px;background:#ffbd59;color:#493b31;font-size:14px;font-weight:bold;cursor:pointer;width:100%}
-button:active{transform:scale(.97)}
-button.secondary{background:#d9ebff}
-button.bath{background:#a9e1ef}
-button.dry{background:#a9e5a4}
-#message{background:white;border-radius:12px;padding:9px;font-size:13px;text-align:center;min-height:50px;line-height:1.35}
-.stats{display:grid;gap:5px}
-.stat{background:white;padding:7px;border-radius:10px;font-size:13px;text-align:center}
-.hint{font-size:11px;line-height:1.35;text-align:center;color:#766b5c}
-@media(max-width:600px){
- .layout{grid-template-columns:minmax(0,1fr) 132px;gap:6px;padding:6px}
- #game{height:calc(100vh - 90px);min-height:400px}
- .panel{padding:7px;gap:5px}
- .panel h3{font-size:13px}
- button{font-size:12px;padding:10px 3px}
- .stat{font-size:11px;padding:6px 2px}
- #message{font-size:11px;padding:7px}
- .hint{font-size:10px}
- h1{font-size:20px}
+body{margin:0;font-family:Arial,sans-serif;background:#b8e8ff;color:#49382e;overflow:hidden}
+#game{width:100vw;height:100dvh;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+header{position:absolute;top:0;left:0;width:100%;text-align:center;padding:9px;background:linear-gradient(#fff8e9ee,#fff8e9aa);pointer-events:none}
+h1{margin:0;font-size:clamp(20px,4vw,29px);color:#71462d}
+#message{font-size:13px;margin-top:3px}
+#stats{position:absolute;top:72px;left:10px;background:#fff8e9eF;border-radius:14px;padding:9px 12px;font-size:12px;line-height:1.8}
+#controls{position:absolute;bottom:12px;left:0;width:100%;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding:0 8px}
+button{border:0;border-radius:14px;padding:11px 14px;font-size:14px;font-weight:bold;color:#fff;background:#e58b45;box-shadow:0 3px 0 #a85e2c;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #a85e2c}
+button.green{background:#5eae72;box-shadow:0 3px 0 #38764a}
+button.blue{background:#559bd1;box-shadow:0 3px 0 #326c9a}
+button.purple{background:#9676bd;box-shadow:0 3px 0 #684c8c}
+@media(max-width:500px){
+ #stats{top:65px;font-size:11px;padding:6px 9px}
+ #controls{gap:6px;bottom:8px}
+ button{padding:10px 11px;font-size:12px}
 }
 </style>
 </head>
 <body>
+<div id="game">
 <header>
-<h1>🐶 Buddy's Puppy World</h1>
-<p>Play, care for Buddy and make him happy!</p>
+<h1>🐾 Buddy's Puppy World 🐾</h1>
+<div id="message">Welcome! Click the garden to call Buddy.</div>
 </header>
-
-<div class="layout">
- <div id="game"></div>
- <aside class="panel">
-  <div id="message">Buddy is ready for an adventure! 🐾</div>
-  <div class="stats">
-   <div class="stat">❤️ Happiness <b id="happy">80</b></div>
-   <div class="stat">🍖 Hunger <b id="hunger">20</b></div>
-   <div class="stat">⚡ Energy <b id="energy">80</b></div>
-  </div>
-
-  <h3>🍖 Feed Buddy</h3>
-  <button onclick="feed('Bone')">🦴 Bone</button>
-  <button onclick="feed('Meat')">🥩 Meat</button>
-  <button onclick="feed('Cookie')">🍪 Cookie</button>
-
-  <h3>🎾 Play</h3>
-  <button onclick="startToyGame('Ball')">🎾 Play with ball</button>
-  <button onclick="startToyGame('Frisbee')">🥏 Play frisbee</button>
-  <button onclick="playToy('Teddy')">🧸 Teddy</button>
-  <button class="secondary" onclick="stopPlay()">Finish playing</button>
-
-  <h3>🛁 Bath time</h3>
-  <button class="bath" onclick="bath()">🛁 Start bath</button>
-  <button class="bath" onclick="scrubHint()">🧼 How to scrub</button>
-  <div class="stat">Scrubbing: <b id="scrubs">0 / 5</b></div>
-  <button class="dry" onclick="dryBuddy()">🌞 Dry Buddy</button>
-
-  <h3>💤 Rest</h3>
-  <button onclick="sleep()">Sleep</button>
-  <button onclick="wakeBuddy()">☀️ Wake up</button>
-
-  <p class="hint">Drag the ball or frisbee. During bath time, hold and rub over Buddy's body.</p>
- </aside>
+<div id="stats">
+❤️ Happiness: <span id="happy">80</span><br>
+🍖 Hunger: <span id="hunger">70</span><br>
+🛁 Cleanliness: <span id="clean">90</span>
+</div>
+<div id="controls">
+<button onclick="feed('Bone')">🦴 Bone</button>
+<button onclick="feed('Meat')">🥩 Meat</button>
+<button onclick="feed('Cookie')">🍪 Cookie</button>
+<button class="green" onclick="play()">🎾 Play</button>
+<button class="blue" onclick="bath()">🛁 Bath</button>
+<button class="purple" onclick="sleepBuddy()">😴 Sleep</button>
+<button class="purple" onclick="wakeBuddy()">☀️ Wake</button>
+</div>
 </div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const container=document.getElementById('game');
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9bdcff);
-scene.fog=new THREE.Fog(0x9bdcff,17,34);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bdcff);
+scene.fog = new THREE.Fog(0x9bdcff,18,36);
 
-const camera=new THREE.PerspectiveCamera(43,container.clientWidth/container.clientHeight,.1,100);
-camera.position.set(0,5.8,11.5);
+const camera = new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);
+camera.position.set(0,8.5,14);
 camera.lookAt(0,1,0);
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(container.clientWidth,container.clientHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
-container.appendChild(renderer.domElement);
+document.getElementById('game').prepend(renderer.domElement);
 
-// Lighting
-scene.add(new THREE.HemisphereLight(0xe7f6ff,0x66834a,2.1));
-const sun=new THREE.DirectionalLight(0xfff1d2,3);
+scene.add(new THREE.HemisphereLight(0xffffff,0x64864c,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.3);
 sun.position.set(-5,10,7);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-12;
-sun.shadow.camera.right=12;
-sun.shadow.camera.top=12;
-sun.shadow.camera.bottom=-12;
-sun.shadow.bias=-.0003;
 scene.add(sun);
 
-const fill=new THREE.DirectionalLight(0xd4e8ff,.7);
-fill.position.set(5,5,-5);
-scene.add(fill);
-
-function mat(color,extra={}){
- return new THREE.MeshStandardMaterial({
-  color,roughness:.86,...extra
- });
-}
-const brown=mat(0x98532d);
-const lightBrown=mat(0xc9824a);
-const cream=mat(0xf3e2c4);
-const dark=mat(0x30221d);
-const black=mat(0x171717,{roughness:.3});
-const red=mat(0xc92d35);
-const gold=mat(0xffc83d,{metalness:.35,roughness:.35});
+const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+const grassMat=mat(0x78bd58);
+const grassLight=mat(0x91ce68);
+const cream=mat(0xf4d6a5);
+const brown=mat(0x9a6038);
+const darkBrown=mat(0x573523);
+const black=mat(0x241b19,.35);
+const white=mat(0xffffff,.3);
+const pink=mat(0xe98c98);
+const red=mat(0xe34b4b);
+const gold=mat(0xffcf45,.35);
 
 function sphere(parent,x,y,z,sx,sy,sz,material){
  const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material);
- m.position.set(x,y,z);
- m.scale.set(sx,sy,sz);
- m.castShadow=true;
- m.receiveShadow=true;
- parent.add(m);
- return m;
+ m.position.set(x,y,z);m.scale.set(sx,sy,sz);
+ m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
-function box(parent,x,y,z,sx,sy,sz,material){
- const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);
- m.position.set(x,y,z);
- m.castShadow=true;
- m.receiveShadow=true;
- parent.add(m);
- return m;
+function box(parent,x,y,z,sx,sy,sz,material,r=.12){
+ const geo=new THREE.BoxGeometry(sx,sy,sz);
+ const m=new THREE.Mesh(geo,material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
+}
+function cylinder(parent,x,y,z,r1,r2,h,material){
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,32),material);
+ m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
 }
 
-// Ground
-const ground=new THREE.Mesh(
- new THREE.CircleGeometry(13,96),
- mat(0x68ad50,{roughness:1})
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-.06;
-ground.receiveShadow=true;
-scene.add(ground);
+// Garden floor
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(45,45),grassMat);
+ground.rotation.x=-Math.PI/2;ground.position.y=-.04;
+ground.receiveShadow=true;scene.add(ground);
 
-const path=new THREE.Mesh(
- new THREE.BoxGeometry(4.2,.08,13),
- mat(0xd7bd8c)
-);
-path.position.set(0,.005,-3);
-path.receiveShadow=true;
-scene.add(path);
-
-// Small grass blades around the garden
-const grassGeo=new THREE.ConeGeometry(.035,.28,4);
-const grassMat=mat(0x438b3e);
-const grassLight=mat(0x79bd53);
-for(let i=0;i<520;i++){
- const angle=Math.random()*Math.PI*2;
- const radius=3.3+Math.random()*8;
- const x=Math.cos(angle)*radius;
- const z=Math.sin(angle)*radius;
- if(Math.abs(x)<2.4 && z<3 && z>-9)continue;
- const blade=new THREE.Mesh(grassGeo,Math.random()>.5?grassMat:grassLight);
- blade.position.set(x,.12,z);
- blade.rotation.z=(Math.random()-.5)*.35;
- blade.rotation.x=(Math.random()-.5)*.35;
- blade.scale.setScalar(.65+Math.random()*.8);
- blade.castShadow=true;
- scene.add(blade);
+// Soft rounded patches in the grass
+for(let i=0;i<65;i++){
+ const x=(Math.random()-.5)*30,z=(Math.random()-.5)*25;
+ const patch=sphere(scene,x,-.015,z,.35+Math.random()*.5,.018,.3+Math.random()*.4,
+   Math.random()>.5?grassLight:grassMat);
+ patch.castShadow=false;
 }
 
-// Garden flowers
-const flowerColours=[0xffe4f0,0xffffff,0xffd84c,0xc7a7ff];
-for(let i=0;i<42;i++){
- const angle=Math.random()*Math.PI*2;
- const radius=3.5+Math.random()*7;
- const x=Math.cos(angle)*radius;
- const z=Math.sin(angle)*radius;
- if(Math.abs(x)<2.5 && z<3 && z>-8)continue;
- const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.025,.28,6),mat(0x367c35));
- stem.position.set(x,.14,z);
- scene.add(stem);
- const colour=mat(flowerColours[i%flowerColours.length]);
- for(let j=0;j<5;j++){
-  const a=j*Math.PI*2/5;
-  const petal=sphere(scene,x+Math.cos(a)*.09,.31,z+Math.sin(a)*.09,.075,.045,.075,colour);
- }
- sphere(scene,x,.32,z,.045,.045,.045,gold);
+// Rounded trees
+function tree(x,z){
+ const trunk=cylinder(scene,x,.8,z,.22,.28,1.6,mat(0x91603c));
+ sphere(scene,x,2,z,.95,1.05,.9,mat(0x4f9c51));
+ sphere(scene,x-.45,1.85,z+.15,.55,.65,.55,mat(0x67b85b));
+ sphere(scene,x+.48,2.05,z-.1,.58,.65,.55,mat(0x73c363));
 }
+tree(-7,-5);tree(7,-6);tree(-8,3);tree(8,3);
 
-// Trees
-function makeTree(x,z,size){
- const tree=new THREE.Group();
- tree.position.set(x,0,z);
- scene.add(tree);
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.16*size,.25*size,1.5*size,10),
-  mat(0x76502f)
- );
- trunk.position.y=.75*size;
- trunk.castShadow=true;
- tree.add(trunk);
- const foliage=mat(0x39864b);
- sphere(tree,0,1.8*size,0,.9*size,1.05*size,.85*size,foliage);
- sphere(tree,-.42*size,1.55*size,.15*size,.55*size,.65*size,.6*size,mat(0x4d9951));
- sphere(tree,.4*size,2.05*size,-.12*size,.55*size,.65*size,.58*size,mat(0x5ca653));
+// Flowers
+for(let i=0;i<18;i++){
+ const x=(Math.random()-.5)*18,z=(Math.random()-.5)*15;
+ if(Math.abs(x)<2.5&&z>-.5&&z<4)continue;
+ cylinder(scene,x,.13,z,.025,.025,.26,mat(0x398747));
+ const colors=[0xffd64a,0xff82a8,0xffffff,0x9a83df];
+ sphere(scene,x,.29,z,.12,.12,.12,mat(colors[i%4]));
 }
-makeTree(-7,-3,1.25);
-makeTree(7,-4,1.45);
-makeTree(-7,4,.9);
-makeTree(7,4,1);
-
-// Back garden fence
-const fenceMat=mat(0xe8d1a6);
-for(let x=-9;x<=9;x+=1.1){
- const post=box(scene,x,.65,-8.8,.16,1.3,.18,fenceMat);
- post.rotation.z=(Math.random()-.5)*.04;
-}
-box(scene,0,.35,-8.8,18,.13,.15,mat(0xb98c5d));
-box(scene,0,.95,-8.8,18,.13,.15,mat(0xb98c5d));
 
 // Doghouse
-const house=new THREE.Group();
-house.position.set(-3.3,0,-2.3);
-scene.add(house);
-const wood=mat(0xa95d34);
-const roofMat=mat(0x74382c);
-box(house,0,.8,0,2.2,1.6,1.7,wood);
-box(house,0,.12,.87,1.0,.2,.06,mat(0x60331f));
+const house=new THREE.Group();house.position.set(4,0,-3);scene.add(house);
+box(house,0,.85,0,2.4,1.7,1.8,mat(0xe6a45e));
+const roof1=box(house,-.62,1.95,0,1.5,.22,2.15,red);
+roof1.rotation.z=-.55;
+const roof2=box(house,.62,1.95,0,1.5,.22,2.15,red);
+roof2.rotation.z=.55;
+box(house,0,.55,.92,.85,1.1,.08,darkBrown);
+sphere(house,0,1.42,1.02,.18,.18,.08,gold);
+const sign=box(house,0,2.15,1.03,1,.35,.08,cream);
 
-// Doghouse doorway
-const door=new THREE.Mesh(
- new THREE.CircleGeometry(.48,32),
- mat(0x302019)
-);
-door.position.set(0,.62,.87);
-house.add(door);
-
-// Roof pieces
-const roofLeft=new THREE.Mesh(
- new THREE.BoxGeometry(1.45,.16,2.05),roofMat
-);
-roofLeft.position.set(-.57,1.75,0);
-roofLeft.rotation.z=-.48;
-roofLeft.castShadow=true;
-house.add(roofLeft);
-const roofRight=new THREE.Mesh(
- new THREE.BoxGeometry(1.45,.16,2.05),roofMat
-);
-roofRight.position.set(.57,1.75,0);
-roofRight.rotation.z=.48;
-roofRight.castShadow=true;
-house.add(roofRight);
-
-// Doghouse sign
-box(house,0,1.25,.91,.9,.3,.08,mat(0xf2d5a3));
-sphere(house,0,1.26,.97,.07,.07,.04,red);
-
-// Bowl
-const bowlMat=mat(0x3284b9,{metalness:.15,roughness:.3});
-const bowl=new THREE.Mesh(
- new THREE.CylinderGeometry(.58,.43,.28,40,1,true),
- bowlMat
-);
-bowl.position.set(-2,.16,2);
-bowl.castShadow=true;
-scene.add(bowl);
-const bowlBase=new THREE.Mesh(
- new THREE.CylinderGeometry(.43,.43,.07,32),
- mat(0x23638c)
-);
-bowlBase.position.set(-2,.035,2);
-scene.add(bowlBase);
-sphere(scene,-2,.3,2,.38,.08,.31,mat(0x8b4b24));
+// Water bowl
+const bowl=new THREE.Group();bowl.position.set(-2,.02,1.3);scene.add(bowl);
+const bowlMat=mat(0x4e9ed0,.35);
+const bowlMesh=new THREE.Mesh(new THREE.CylinderGeometry(.58,.43,.28,48,1,true),bowlMat);
+bowlMesh.position.y=.15;bowlMesh.castShadow=true; bowl.add(bowlMesh);
+const water=new THREE.Mesh(new THREE.CircleGeometry(.49,48),mat(0x75d5ee,.25));
+water.rotation.x=-Math.PI/2;water.position.y=.23;bowl.add(water);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(.53,.055,12,48),white);
+rim.rotation.x=Math.PI/2;rim.position.y=.29;bowl.add(rim);
 
 // Toys
-const ballGroup=new THREE.Group();
-scene.add(ballGroup);
-const ball=sphere(ballGroup,0,0,0,.34,.34,.34,mat(0xf04445,{roughness:.35}));
-const ballStripe=new THREE.Mesh(
- new THREE.TorusGeometry(.345,.025,8,32),
- mat(0xffffff)
-);
-ballStripe.rotation.x=Math.PI/2;
-ballGroup.add(ballStripe);
-ballGroup.position.set(2,.36,1);
-
-const teddyGroup=new THREE.Group();
-scene.add(teddyGroup);
-sphere(teddyGroup,0,.35,0,.34,.38,.28,mat(0x9a633b));
-sphere(teddyGroup,0,.83,0,.27,.28,.25,lightBrown);
-sphere(teddyGroup,-.2,1.04,0,.11,.13,.1,brown);
-sphere(teddyGroup,.2,1.04,0,.11,.13,.1,brown);
-sphere(teddyGroup,-.1,.87,.22,.035,.04,.025,black);
-sphere(teddyGroup,.1,.87,.22,.035,.04,.025,black);
-sphere(teddyGroup,0,.76,.25,.07,.05,.035,dark);
-teddyGroup.position.set(3,0,-1);
-const teddy=teddyGroup;
-
-const frisbee=new THREE.Mesh(
- new THREE.CylinderGeometry(.52,.52,.12,48),
- mat(0xffcf36,{roughness:.35})
-);
-frisbee.position.set(1,.14,-2);
-frisbee.castShadow=true;
-scene.add(frisbee);
-const frisbeeRim=new THREE.Mesh(
- new THREE.TorusGeometry(.47,.035,8,48),
- mat(0xfff0a0)
-);
-frisbeeRim.rotation.x=Math.PI/2;
-frisbeeRim.position.copy(frisbee.position);
-scene.add(frisbeeRim);
+const ball=new THREE.Group();scene.add(ball);ball.position.set(2,.3,2.2);
+sphere(ball,0,0,0,.32,.32,.32,mat(0xff704d));
+for(let i=0;i<3;i++){
+ const stripe=new THREE.Mesh(new THREE.TorusGeometry(.325,.035,8,32),white);
+ stripe.rotation.y=i*Math.PI/3;ball.add(stripe);
+}
+const teddy=new THREE.Group();teddy.position.set(-4,0,2);scene.add(teddy);
+sphere(teddy,0,.42,0,.34,.4,.28,brown);
+sphere(teddy,0,.88,0,.3,.3,.27,brown);
+sphere(teddy,-.24,1.12,0,.13,.15,.12,brown);
+sphere(teddy,.24,1.12,0,.13,.15,.12,brown);
+sphere(teddy,0,.85,.25,.12,.09,.08,cream);
+sphere(teddy,-.1,.93,.25,.035,.04,.025,black);
+sphere(teddy,.1,.93,.25,.035,.04,.025,black);
 
 // Buddy
-const buddy=new THREE.Group();
-scene.add(buddy);
-const body=new THREE.Group();
-buddy.add(body);
+const buddy=new THREE.Group();scene.add(buddy);
+buddy.position.set(0,0,2.5);
 
-// Body and chest
-sphere(body,0,.85,0,.73,.67,1.05,brown);
-sphere(body,0,1.04,.77,.53,.53,.43,cream);
-sphere(body,0,.72,.91,.4,.42,.25,cream);
+const body=new THREE.Group();buddy.add(body);
+sphere(body,0,.92,0,.75,.65,1.02,cream);
+sphere(body,0,1.05,-.25,.68,.58,.78,cream);
 
-// Head
-const head=new THREE.Group();
-head.position.set(0,1.62,.78);
-body.add(head);
-sphere(head,0,0,0,.69,.66,.63,lightBrown);
+// Chest patch
+sphere(body,0,.85,.78,.43,.48,.18,white);
 
-// Cheeks and muzzle
-sphere(head,-.22,-.23,.48,.34,.27,.28,cream);
-sphere(head,.22,-.23,.48,.34,.27,.28,cream);
-sphere(head,0,-.23,.68,.18,.13,.12,cream);
-
-// Ears
-const leftEar=sphere(head,-.65,-.22,.03,.24,.52,.23,brown);
-const rightEar=sphere(head,.65,-.22,.03,.24,.52,.23,brown);
-leftEar.rotation.z=-.18;
-rightEar.rotation.z=.18;
-sphere(head,-.65,-.22,.22,.13,.34,.035,mat(0x75402f));
-sphere(head,.65,-.22,.22,.13,.34,.035,mat(0x75402f));
-
-// Eyes with highlights
-const leftEye=sphere(head,-.27,.12,.53,.105,.12,.075,dark);
-const rightEye=sphere(head,.27,.12,.53,.105,.12,.075,dark);
-sphere(head,-.29,.16,.595,.035,.04,.022,cream);
-sphere(head,.25,.16,.595,.035,.04,.022,cream);
-sphere(head,-.23,.08,.598,.018,.02,.015,cream);
-sphere(head,.31,.08,.598,.018,.02,.015,cream);
-
-// Nose and mouth
-const nose=sphere(head,0,-.12,.79,.15,.105,.09,black);
-sphere(head,-.045,-.08,.86,.035,.018,.015,cream);
-const mouth=sphere(head,0,-.34,.69,.13,.035,.025,dark);
-const leftBrow=sphere(head,-.27,.32,.55,.17,.045,.04,brown);
-const rightBrow=sphere(head,.27,.32,.55,.17,.045,.04,brown);
-
-// Collar and pendant
-const collar=new THREE.Mesh(
- new THREE.TorusGeometry(.49,.075,12,48),
- red
-);
-collar.position.set(0,1.4,.9);
-collar.rotation.x=Math.PI/2;
-body.add(collar);
-sphere(body,0,1.27,1.39,.13,.16,.08,gold);
-
-// Little collar tag
-const tag=new THREE.Mesh(
- new THREE.SphereGeometry(.09,16,12),
- gold
-);
-tag.position.set(0,1.19,1.43);
-body.add(tag);
-
-// Legs and paws
+// Legs with pivots
 const legs=[];
-for(const x of [-.49,.49]){
- for(const z of [-.62,.72]){
-  const leg=new THREE.Group();
-  leg.position.set(x,.62,z);
-  body.add(leg);
-  sphere(leg,0,-.23,0,.2,.39,.21,brown);
-  sphere(leg,0,-.47,.08,.23,.15,.28,cream);
-  // Paw toes
-  for(let toe=-1;toe<=1;toe++){
-   sphere(leg,toe*.105,-.49,.29,.045,.055,.045,mat(0xe6d5b8));
-  }
-  legs.push(leg);
+for(const x of [-.46,.46]){
+ for(const z of [-.58,.58]){
+  const pivot=new THREE.Group();pivot.position.set(x,.65,z);body.add(pivot);
+  sphere(pivot,0,-.3,0,.19,.43,.2,brown);
+  sphere(pivot,0,-.57,.06,.24,.14,.29,cream);
+  legs.push(pivot);
  }
 }
 
 // Tail
-const tail=new THREE.Group();
-tail.position.set(0,1.12,-.98);
-body.add(tail);
-const tailBase=sphere(tail,0,.22,-.15,.14,.35,.14,brown);
-tailBase.rotation.x=-.35;
-sphere(tail,0,.48,-.32,.19,.2,.18,cream);
+const tail=new THREE.Group();tail.position.set(0,1.25,-.85);body.add(tail);
+const tailBase=sphere(tail,0,.2,-.2,.17,.19,.2,brown);
+const tailTip=sphere(tail,0,.48,-.43,.15,.22,.17,cream);
 
-// Small fur tufts around Buddy
-const furGeometry=new THREE.ConeGeometry(.035,.13,5);
-function addFur(parent,center,radii,material,count){
- for(let i=0;i<count;i++){
-  const u=Math.random()*2-1;
-  const a=Math.random()*Math.PI*2;
-  const k=Math.sqrt(1-u*u);
-  const nx=k*Math.cos(a),ny=u,nz=k*Math.sin(a);
-  const tuft=new THREE.Mesh(furGeometry,material);
-  tuft.position.set(
-   center[0]+nx*radii[0],
-   center[1]+ny*radii[1],
-   center[2]+nz*radii[2]
-  );
-  const normal=new THREE.Vector3(nx,ny,nz);
-  tuft.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),normal);
-  tuft.scale.set(.65+Math.random()*.7,.65+Math.random()*.7,.65+Math.random()*.7);
-  tuft.castShadow=true;
-  parent.add(tuft);
- }
+// Head pivot
+const headPivot=new THREE.Group();
+headPivot.position.set(0,1.55,.65);body.add(headPivot);
+sphere(headPivot,0,0,.12,.64,.62,.62,cream);
+
+// Muzzle and nose
+sphere(headPivot,0,-.22,.65,.39,.27,.38,cream);
+sphere(headPivot,0,-.12,.96,.16,.12,.13,black);
+sphere(headPivot,-.07,-.17,1.055,.035,.025,.025,white);
+
+// Eyes
+for(const x of [-.25,.25]){
+ sphere(headPivot,x,.12,.66,.105,.14,.075,white);
+ sphere(headPivot,x,.105,.724,.06,.085,.04,black);
+ sphere(headPivot,x-.018,.14,.76,.022,.028,.015,white);
 }
-addFur(body,[0,.85,0],[.72,.65,1.02],lightBrown,85);
-addFur(head,[0,0,0],[.68,.64,.62],brown,55);
 
-// Bath scrub hit area
-const scrubTarget=sphere(
- buddy,0,1.15,.2,1.15,1.55,1.25,
- new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false})
-);
-
-// Bubbles
-const bubbles=[];
-const bubbleGroup=new THREE.Group();
-scene.add(bubbleGroup);
-function addBubble(){
- const bubble=new THREE.Mesh(
-  new THREE.SphereGeometry(.07+Math.random()*.09,16,12),
-  new THREE.MeshPhysicalMaterial({
-   color:0xe9fbff,
-   transparent:true,
-   opacity:.65,
-   roughness:.08,
-   metalness:.05,
-   transmission:.25
-  })
- );
- bubble.position.set(
-  buddy.position.x+(Math.random()-.5)*2,
-  .5+Math.random()*1.8,
-  buddy.position.z+(Math.random()-.5)*1.8
- );
- bubble.userData.speed=.4+Math.random()*.8;
- bubbleGroup.add(bubble);
- bubbles.push(bubble);
+// Ears
+const ears=[];
+for(const x of [-.52,.52]){
+ const ear=sphere(headPivot,x,-.12,.02,.23,.48,.19,brown);
+ ear.rotation.z=x<0?-.35:.35;ears.push(ear);
+ sphere(headPivot,x,-.23,.18,.13,.29,.045,pink);
 }
-function clearBubbles(){
- for(const b of bubbles){
-  bubbleGroup.remove(b);
-  b.geometry.dispose();
-  b.material.dispose();
+
+// Collar and tag
+const collar=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,12,48),red);
+collar.rotation.x=Math.PI/2;collar.position.set(0,-.43,.2);headPivot.add(collar);
+sphere(headPivot,0,-.55,.68,.13,.15,.07,gold);
+sphere(headPivot,0,-.55,.74,.055,.06,.025,red);
+
+// A little soft fur fringe (rounded, not spiky)
+for(let i=0;i<5;i++){
+ sphere(headPivot,(i-2)*.13,.48+Math.sin(i)*.025,.35,.09,.13,.1,cream);
+}
+
+// Food models
+const foodGroup=new THREE.Group();scene.add(foodGroup);foodGroup.position.set(-2,.29,1.3);
+function clearFood(){while(foodGroup.children.length)foodGroup.remove(foodGroup.children[0]);}
+
+function makeBone(){
+ const bone=new THREE.Group();
+ const shaft=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.55,8,16),cream);
+ shaft.rotation.z=Math.PI/2;bone.add(shaft);
+ for(const x of [-.37,.37]){
+  sphere(bone,x,.0,0,.17,.16,.15,white);
+  sphere(bone,x,.13,0,.13,.13,.13,white);
  }
- bubbles.length=0;
+ bone.rotation.y=.3;return bone;
+}
+function makeMeat(){
+ const g=new THREE.Group();
+ sphere(g,0,0,0,.36,.19,.28,mat(0xb94e39));
+ sphere(g,.25,.08,.02,.13,.12,.14,mat(0xe7a0a0));
+ return g;
+}
+function makeCookie(){
+ const g=new THREE.Group();
+ cylinder(g,0,0,0,.28,.28,.12,mat(0xd99a48));
+ for(let i=0;i<5;i++)sphere(g,Math.cos(i*1.25)*.15,.07,Math.sin(i*1.25)*.15,.035,.025,.035,darkBrown);
+ return g;
 }
 
 // Game state
-let action='idle',phase='none',elapsed=0;
-let happiness=80,hunger=20,energy=80,sleepAmount=0;
-let scrubCount=0,draggingToy=false,draggedToy=null;
-let scrubbing=false,lastScrub=0;
-let target=new THREE.Vector3();
-const home=new THREE.Vector3(0,0,0);
-let toyTarget=new THREE.Vector3();
+let action='idle',target=null,actionTime=0,foodObject=null,foodType='';
+let happy=80,hunger=70,clean=90;
+let walkPhase=0;
+const clock=new THREE.Clock();
+const message=document.getElementById('message');
 
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-
-function message(s){
- document.getElementById('message').textContent=s;
-}
+function say(t){message.textContent=t}
 function updateStats(){
- document.getElementById('happy').textContent=Math.round(happiness);
+ document.getElementById('happy').textContent=Math.round(happy);
  document.getElementById('hunger').textContent=Math.round(hunger);
- document.getElementById('energy').textContent=Math.round(energy);
- document.getElementById('scrubs').textContent=scrubCount+' / 5';
+ document.getElementById('clean').textContent=Math.round(clean);
 }
-function clampStats(){
- happiness=THREE.MathUtils.clamp(happiness,0,100);
- hunger=THREE.MathUtils.clamp(hunger,0,100);
- energy=THREE.MathUtils.clamp(energy,0,100);
- updateStats();
-}
-function setExpression(type){
- leftBrow.rotation.z=0;
- rightBrow.rotation.z=0;
- mouth.scale.set(.13,.035,.025);
- mouth.position.y=-.34;
- if(type==='angry'){
-  leftBrow.rotation.z=-.55;
-  rightBrow.rotation.z=.55;
-  mouth.scale.set(.14,.025,.025);
-  mouth.position.y=-.4;
- }else if(type==='happy'){
-  mouth.scale.set(.17,.075,.04);
-  mouth.position.y=-.29;
- }
-}
-function faceCamera(){
- let diff=0-buddy.rotation.y;
- diff=((diff+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
- buddy.rotation.y+=diff*.18;
-}
-function moveBuddy(destination,dt,speed=2.2){
- const dx=destination.x-buddy.position.x;
- const dz=destination.z-buddy.position.z;
- const distance=Math.hypot(dx,dz);
- if(distance<.13){
-  buddy.position.x=destination.x;
-  buddy.position.z=destination.z;
-  return true;
- }
- const angle=Math.atan2(dx,dz);
- let diff=angle-buddy.rotation.y;
- diff=((diff+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
- buddy.rotation.y+=diff*Math.min(1,dt*8);
- const step=Math.min(distance,speed*dt);
- buddy.position.x+=dx/distance*step;
- buddy.position.z+=dz/distance*step;
- return false;
-}
-function finishAction(){
- action='idle';
- phase='none';
- elapsed=0;
- draggingToy=false;
- draggedToy=null;
- scrubbing=false;
- clearBubbles();
- setExpression('happy');
- message('Buddy is ready for more fun! 🐶');
+function setAction(a){action=a;actionTime=0;target=null}
+function goTo(x,z,a='walk'){
+ target=new THREE.Vector3(x,0,z);action=a;actionTime=0;
 }
 
-// Feeding
-window.feed=function(food){
- if(action!=='idle')return;
- action='feed';
- phase='walk';
- elapsed=0;
- target.set(-2,0,1.1);
- hunger-=25;
- energy+=5;
- clampStats();
- message('Buddy is walking to his bowl for '+food+'! 🍖');
+window.feed=function(type){
+ if(action==='sleep'){say('Wake Buddy up first!');return}
+ foodType=type;clearFood();
+ foodObject=type==='Bone'?makeBone():type==='Meat'?makeMeat():makeCookie();
+ foodGroup.add(foodObject);
+ foodObject.position.y=.05;
+ foodObject.scale.setScalar(.01);
+ goTo(-2,2.45,'toEat');
+ say('Buddy is coming for his '+type.toLowerCase()+'!');
 };
 
-// Ball and frisbee
-window.startToyGame=function(which){
- if(action!=='idle')return;
- action='toyGame';
- draggedToy=which==='Ball'?ballGroup:frisbee;
- draggingToy=false;
- toyTarget.copy(draggedToy.position);
- message('Drag the '+which.toLowerCase()+' around the garden. Buddy will chase it!');
- happiness+=10;
- energy-=8;
- clampStats();
-};
-window.playToy=function(){
- if(action!=='idle')return;
- action='toyGame';
- draggedToy=teddy;
- toyTarget.copy(teddy.position);
- phase='teddy';
- elapsed=0;
- message('Buddy is going to get his teddy!');
-};
-window.stopPlay=function(){
- if(action==='toyGame'){
-  action='idle';
-  draggingToy=false;
-  draggedToy=null;
-  setExpression('happy');
-  message('Great game! Buddy enjoyed that! 🐾');
- }
+window.play=function(){
+ if(action==='sleep'){say('Wake Buddy up first!');return}
+ happy=Math.min(100,happy+15);updateStats();
+ goTo(1.5,1.7,'toPlay');
+ say('Let's play, Buddy! 🎾');
 };
 
-// Bath
 window.bath=function(){
- if(action!=='idle')return;
- action='bath';
- scrubCount=0;
- lastScrub=0;
- scrubbing=false;
- buddy.rotation.y=0;
- setExpression('normal');
- clearBubbles();
- for(let i=0;i<10;i++)addBubble();
- updateStats();
- message('Bath time! Hold and rub over Buddy to scrub him. 🛁');
-};
-window.scrubHint=function(){
- message(action==='bath'
-  ?'Hold your mouse or finger on Buddy and rub back and forth!'
-  :'Start Buddy’s bath first!');
-};
-function scrubBuddy(){
- if(action!=='bath')return;
- const now=performance.now();
- if(now-lastScrub<350)return;
- lastScrub=now;
- scrubCount=Math.min(5,scrubCount+1);
- setExpression('angry');
- addBubble();
- addBubble();
- happiness=Math.max(0,happiness-1);
- updateStats();
- message('Hey! That tickles! Buddy is getting soapy! 😠🫧');
-}
-window.dryBuddy=function(){
- if(action!=='bath'){
-  message('Give Buddy a bath first!');
-  return;
- }
- if(scrubCount<5){
-  message('Keep scrubbing! Buddy needs 5 scrubs before drying. 🧼');
-  return;
- }
- action='drying';
- elapsed=0;
- scrubbing=false;
- setExpression('happy');
- message('Towel time! Buddy loves getting dried! 🌞');
+ if(action==='sleep'){say('Wake Buddy up first!');return}
+ goTo(-3.2,-1,'toBath');
+ say('Bath time for Buddy! 🛁');
 };
 
-// Sleep
-window.sleep=function(){
- if(action!=='idle')return;
- action='sleep';
- buddy.rotation.y=0;
- message('Buddy is getting sleepy... Zzz... 💤');
+window.sleepBuddy=function(){
+ target=null;setAction('sleep');say('Sweet dreams, Buddy! 💤');
 };
 window.wakeBuddy=function(){
- if(action==='sleep'){
-  action='waking';
-  message('Buddy is waking up! ☀️');
- }else if(action==='waking'){
-  message('Buddy is already waking up!');
- }else{
-  message('Buddy is not sleeping right now!');
- }
+ if(action==='sleep'){setAction('wake');say('Good morning, Buddy! ☀️')}
+ else say('Buddy is already awake!');
 };
 
-// Pointer helpers
-function floorPoint(event){
- const rect=renderer.domElement.getBoundingClientRect();
- pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
- pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+// Click/tap on the garden to send Buddy there
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(e.clientY>innerHeight-100)return;
+ pointer.x=(e.clientX/innerWidth)*2-1;
+ pointer.y=-(e.clientY/innerHeight)*2+1;
  raycaster.setFromCamera(pointer,camera);
  const hits=raycaster.intersectObject(ground);
- return hits.length?hits[0].point:null;
-}
-function hitsObject(event,obj){
- const rect=renderer.domElement.getBoundingClientRect();
- pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
- pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
- raycaster.setFromCamera(pointer,camera);
- return raycaster.intersectObject(obj,true).length>0;
-}
-
-// Pointer interactions
-renderer.domElement.addEventListener('pointerdown',event=>{
- if(action==='toyGame'&&draggedToy){
-  if(hitsObject(event,draggedToy)){
-   draggingToy=true;
-   renderer.domElement.setPointerCapture(event.pointerId);
-   message('You grabbed it! Drag the toy and Buddy will follow! 🎾');
-   event.preventDefault();
-   return;
-  }
+ if(hits.length&&action!=='sleep'){
+  const p=hits[0].point;
+  goTo(THREE.MathUtils.clamp(p.x,-8,8),THREE.MathUtils.clamp(p.z,-7,7),'walk');
+  say('Buddy is coming!');
  }
- if(action==='bath'&&hitsObject(event,scrubTarget)){
-  scrubbing=true;
-  renderer.domElement.setPointerCapture(event.pointerId);
-  scrubBuddy();
-  event.preventDefault();
-  return;
- }
- if(action==='idle'){
-  const p=floorPoint(event);
-  if(p){
-   const d=Math.hypot(p.x,p.z);
-   if(d>9.5){p.x*=9.5/d;p.z*=9.5/d}
-   target.set(p.x,0,p.z);
-   action='walkClick';
-   message('Buddy is walking to your spot! 🐾');
-  }
- }
-});
-renderer.domElement.addEventListener('pointermove',event=>{
- if(action==='toyGame'&&draggingToy&&draggedToy){
-  const p=floorPoint(event);
-  if(p){
-   draggedToy.position.set(
-    THREE.MathUtils.clamp(p.x,-8,8),
-    draggedToy===frisbee?.18:.35,
-    THREE.MathUtils.clamp(p.z,-8,8)
-   );
-   if(draggedToy===frisbee){
-    frisbeeRim.position.copy(frisbee.position);
-   }
-  }
-  event.preventDefault();
-  return;
- }
- if(action==='bath'&&scrubbing){
-  scrubBuddy();
-  event.preventDefault();
- }
-});
-renderer.domElement.addEventListener('pointerup',()=>{
- draggingToy=false;
- scrubbing=false;
-});
-renderer.domElement.addEventListener('pointercancel',()=>{
- draggingToy=false;
- scrubbing=false;
 });
 
-// Animation
-const clock=new THREE.Clock();
-function animate(now){
+// Main animation
+function animate(){
  requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.05);
- const t=now*.001;
+ const dt=Math.min(clock.getDelta(),.04);
+ const t=clock.elapsedTime;
+ actionTime+=dt;
 
- // Bubbles float upwards
- for(const b of bubbles){
-  b.position.y+=dt*b.userData.speed;
-  if(b.position.y>3.8){
-   b.position.y=.5;
-   b.position.x=buddy.position.x+(Math.random()-.5)*2;
-  }
- }
+ // Natural idle movement
+ let moving=false;
+ let speed=0;
 
- // Sleep and wake
- if(action==='sleep')sleepAmount=Math.min(1,sleepAmount+dt*1.4);
- if(action==='waking'){
-  sleepAmount=Math.max(0,sleepAmount-dt*1.8);
-  if(sleepAmount===0){
-   action='idle';
-   setExpression('happy');
-   message('Good morning Buddy! ☀️');
-  }
- }
-
- body.position.y=-.22*sleepAmount;
- body.rotation.z=-.12*sleepAmount;
- head.rotation.x=.5*sleepAmount;
- leftEye.scale.y=.12*(1-.85*sleepAmount);
- rightEye.scale.y=.12*(1-.85*sleepAmount);
-
- tail.rotation.x=Math.sin(t*9)*.35*(1-sleepAmount);
- tail.rotation.z=Math.sin(t*5)*.2*(1-sleepAmount);
-
- if(action==='idle'){
-  faceCamera();
-  body.position.y+=.04+Math.sin(t*2)*.035;
-  head.rotation.x+=Math.sin(t*2)*.035;
-  legs.forEach(l=>l.rotation.x=0);
- }
- else if(action==='walkClick'){
-  if(moveBuddy(target,dt)){
-   action='idle';
-   setExpression('happy');
-   message('Buddy made it! 🐾');
-  }
-  legs.forEach((l,i)=>l.rotation.x=Math.sin(t*11+i*Math.PI)*.4);
- }
- else if(action==='feed'){
-  elapsed+=dt;
-  if(phase==='walk'){
-   if(moveBuddy(target,dt)){
-    phase='eat';elapsed=0;
-    message('Yum! Buddy is eating! 😋');
-   }
-   legs.forEach((l,i)=>l.rotation.x=Math.sin(t*11+i*Math.PI)*.4);
-  }else if(phase==='eat'){
-   head.rotation.x+=Math.sin(t*9)*.13;
-   if(elapsed>3){
-    phase='home';
-    message('All finished! Buddy is heading back.');
-   }
-  }else if(phase==='home'){
-   if(moveBuddy(home,dt))finishAction();
-  }
- }
- else if(action==='toyGame'&&draggedToy!==teddy){
-  const p=new THREE.Vector3(draggedToy.position.x,0,draggedToy.position.z);
-  if(buddy.position.distanceTo(p)>.7){
-   moveBuddy(p,dt,2.6);
-   legs.forEach((l,i)=>l.rotation.x=Math.sin(t*13+i*Math.PI)*.5);
+ if(target){
+  const dx=target.x-buddy.position.x;
+  const dz=target.z-buddy.position.z;
+  const dist=Math.hypot(dx,dz);
+  if(dist>.12){
+   moving=true;speed=2.5;
+   buddy.position.x+=(dx/dist)*speed*dt;
+   buddy.position.z+=(dz/dist)*speed*dt;
+   buddy.rotation.y=Math.atan2(dx,dz);
   }else{
-   head.rotation.x=Math.sin(t*5)*.06;
-   tail.rotation.x=Math.sin(t*13)*.5;
-  }
- }
- else if(action==='toyGame'&&draggedToy===teddy){
-  if(moveBuddy(toyTarget,dt,2.5)){
-   elapsed+=dt;
-   head.rotation.x=Math.sin(t*9)*.12;
-   if(elapsed>3){
-    action='idle';
-    setExpression('happy');
-    message('Buddy had so much fun! 🐶');
-   }
-  }
- }
- else if(action==='bath'){
-  buddy.rotation.y=0;
-  if(scrubCount>0){
-   body.rotation.z=Math.sin(t*18)*.025;
-   head.rotation.z=Math.sin(t*12)*.025;
-  }
- }
- else if(action==='drying'){
-  elapsed+=dt;
-  buddy.rotation.y=0;
-  body.position.y+=Math.sin(t*12)*.05;
-  tail.rotation.x=Math.sin(t*15)*.65;
-  leftEar.rotation.z=Math.sin(t*10)*.12;
-  rightEar.rotation.z=-Math.sin(t*10)*.12;
-  if(elapsed>3){
-   action='idle';
-   happiness+=12;
-   energy+=5;
-   clampStats();
-   clearBubbles();
-   setExpression('happy');
-   message('All dry! Buddy is happy and fluffy! 😍');
+   buddy.position.x=target.x;buddy.position.z=target.z;
+   target=null;
+   if(action==='toEat'){action='eat';actionTime=0;say('Yum! Buddy is eating!')}
+   else if(action==='toPlay'){action='play';actionTime=0}
+   else if(action==='toBath'){action='bath';actionTime=0}
+   else if(action==='walk'){action='idle';actionTime=0;say('Buddy is exploring the garden.')}
   }
  }
 
- // Frisbee spins gently when being played with
- if(action==='toyGame'&&draggedToy===frisbee){
-  frisbee.rotation.y+=dt*1.2;
-  frisbeeRim.rotation.y=frisbee.rotation.y;
+ // Leg movement while walking
+ if(moving){
+  walkPhase+=dt*11;
+  legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(walkPhase+(i%2)*Math.PI)*.55});
+  buddy.position.y=Math.abs(Math.sin(walkPhase*2))*.07;
+ }else{
+  legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,8,dt));
+  buddy.position.y=THREE.MathUtils.damp(buddy.position.y,0,8,dt);
+ }
+
+ // Tail wag
+ tail.rotation.x=Math.sin(t*8)*.22;
+ tail.rotation.y=Math.sin(t*7)*.5;
+
+ // Ears bounce
+ ears.forEach((e,i)=>{e.rotation.z=(i===0?-.35:.35)+Math.sin(t*5+i)*.035});
+
+ // Gentle breathing
+ body.scale.y=1+Math.sin(t*2.5)*.012;
+
+ // Reset head to neutral unless performing an action
+ headPivot.rotation.x=THREE.MathUtils.damp(headPivot.rotation.x,0,7,dt);
+ headPivot.rotation.z=THREE.MathUtils.damp(headPivot.rotation.z,0,7,dt);
+
+ if(action==='eat'){
+  headPivot.rotation.x=.48+Math.sin(t*11)*.08;
+  headPivot.position.y=1.5+Math.sin(t*11)*.025;
+  if(foodObject){
+   foodObject.scale.setScalar(Math.max(.01,1-actionTime/4));
+   foodObject.rotation.y+=dt*1.5;
+  }
+  if(actionTime>4){
+   clearFood();foodObject=null;
+   hunger=Math.min(100,hunger+30);happy=Math.min(100,happy+5);
+   updateStats();setAction('idle');
+   headPivot.position.y=1.55;
+   say('That was delicious! Thanks! ❤️');
+  }
+ }else{
+  headPivot.position.y=THREE.MathUtils.damp(headPivot.position.y,1.55,7,dt);
+ }
+
+ if(action==='play'){
+  ball.position.x=1.5+Math.sin(t*3)*1.1;
+  ball.position.z=1.7+Math.cos(t*3)*.8;
+  ball.position.y=.3+Math.abs(Math.sin(t*5))*.2;
+  buddy.rotation.y=Math.sin(t*3)*.4;
+  if(actionTime>7){setAction('idle');say('Buddy had so much fun!');}
+ }
+ if(action==='toPlay'){
+  // Keep the ball visible as Buddy approaches
+  ball.rotation.x+=dt*2;
+ }
+ if(action==='bath'){
+  headPivot.rotation.x=.12+Math.sin(t*7)*.08;
+  if(actionTime>5){
+   clean=Math.min(100,clean+35);happy=Math.min(100,happy+5);
+   updateStats();setAction('shake');say('All clean! Shake it off, Buddy!');
+  }
+ }
+ if(action==='shake'){
+  body.rotation.z=Math.sin(t*24)*.22;
+  headPivot.rotation.z=Math.sin(t*24)*.3;
+  if(actionTime>1.6){
+   body.rotation.z=0;headPivot.rotation.z=0;
+   setAction('idle');say('Looking good, Buddy! ✨');
+  }
+ }else if(action!=='shake'){body.rotation.z=THREE.MathUtils.damp(body.rotation.z,0,8,dt)}
+
+ if(action==='sleep'){
+  buddy.rotation.z=THREE.MathUtils.damp(buddy.rotation.z,-.15,5,dt);
+  buddy.position.y=THREE.MathUtils.damp(buddy.position.y,-.25,5,dt);
+  headPivot.rotation.x=.25;
+ }else if(action==='wake'){
+  buddy.rotation.z=THREE.MathUtils.damp(buddy.rotation.z,0,5,dt);
+  buddy.position.y=THREE.MathUtils.damp(buddy.position.y,0,5,dt);
+  if(actionTime>1.2){setAction('idle');say('Buddy is ready for adventure!')}
+ }
+
+ // Food appears in the bowl as Buddy arrives
+ if(foodObject&&action==='toEat'){
+  foodObject.scale.lerp(new THREE.Vector3(1,1,1),dt*5);
+  foodObject.position.y=.08+Math.sin(t*4)*.025;
  }
 
  renderer.render(scene,camera);
 }
-requestAnimationFrame(animate);
+animate();
 
-function resize(){
- const w=container.clientWidth,h=container.clientHeight;
- camera.aspect=w/h;
- camera.updateProjectionMatrix();
- renderer.setSize(w,h);
-}
-window.addEventListener('resize',resize);
-
+// Slow background stat changes
 setInterval(()=>{
- if(action==='idle'){
-  hunger+=1;
-  energy=Math.max(0,energy-.5);
-  clampStats();
+ if(action!=='sleep'){
+  hunger=Math.max(0,hunger-1);
+  happy=Math.max(0,happy-.3);
+  clean=Math.max(0,clean-.15);
+  updateStats();
  }
-},30000);
+},12000);
 
-updateStats();
+window.addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>
