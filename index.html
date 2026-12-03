@@ -7,57 +7,128 @@
 <title>Buddy's Puppy World</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#b8e9ff;color:#493b31;text-align:center}
-header{padding:12px;background:#fff4d8}
-h1{margin:5px;font-size:26px}
-#game{width:100%;height:58vh;min-height:360px;display:block;touch-action:pan-y}
-#game canvas{display:block;cursor:crosshair}
-.panel{background:#fff8e8;margin:12px auto;padding:14px;border-radius:20px;max-width:650px;width:94%}
-.stats{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap}
-.stat{background:white;padding:10px;border-radius:12px;min-width:100px}
-button{border:0;border-radius:14px;padding:12px 16px;margin:5px;background:#ffb84d;color:#493b31;font-size:16px;font-weight:bold;cursor:pointer}
-button:active{transform:scale(.96)}
-#message{font-weight:bold;min-height:24px;margin:8px}
-.hint{font-size:13px;color:#6e655a}
+body{margin:0;background:#b8e9ff;color:#493b31;font-family:Arial,sans-serif}
+header{text-align:center;background:#fff4d8;padding:8px}
+h1{font-size:23px;margin:3px}
+header p{margin:3px;font-size:13px}
+.layout{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 205px;
+ gap:10px;
+ padding:10px;
+ max-width:1100px;
+ margin:auto;
+ align-items:stretch;
+}
+#game{
+ height:calc(100vh - 105px);
+ min-height:430px;
+ border-radius:18px;
+ overflow:hidden;
+ background:#9bdcff;
+ position:relative;
+}
+#game canvas{display:block;width:100%;height:100%;touch-action:none}
+.panel{
+ background:#fff8e8;
+ border-radius:18px;
+ padding:12px;
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+}
+.panel h3{font-size:16px;margin:5px 0;text-align:center}
+button{
+ border:0;
+ border-radius:12px;
+ padding:11px 7px;
+ background:#ffbd59;
+ color:#493b31;
+ font-size:14px;
+ font-weight:bold;
+ cursor:pointer;
+ width:100%;
+}
+button:active{transform:scale(.97)}
+button.secondary{background:#d9ebff}
+button.bath{background:#a9e1ef}
+button.dry{background:#a9e5a4}
+#message{
+ background:white;
+ border-radius:12px;
+ padding:9px;
+ font-size:13px;
+ text-align:center;
+ min-height:54px;
+ line-height:1.35;
+}
+.stats{display:grid;grid-template-columns:1fr;gap:5px}
+.stat{
+ background:white;
+ padding:7px;
+ border-radius:10px;
+ font-size:13px;
+ text-align:center;
+}
+.hint{font-size:11px;line-height:1.35;text-align:center;color:#766b5c}
+@media(max-width:600px){
+ .layout{grid-template-columns:minmax(0,1fr) 132px;gap:6px;padding:6px}
+ #game{height:calc(100vh - 90px);min-height:400px}
+ .panel{padding:7px;gap:5px}
+ .panel h3{font-size:13px}
+ button{font-size:12px;padding:10px 3px}
+ .stat{font-size:11px;padding:6px 2px}
+ #message{font-size:11px;padding:7px}
+ .hint{font-size:10px}
+ h1{font-size:20px}
+}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🐶 Buddy's Puppy World</h1>
-<p>Take care of your little friend!</p>
+<p>Play, care for Buddy and make him happy!</p>
 </header>
 
-<div id="game"></div>
+<div class="layout">
+ <div id="game"></div>
 
-<div class="panel">
-<div class="stats">
-<div class="stat">❤️ Happiness<br><b id="happy">80</b></div>
-<div class="stat">🍖 Hunger<br><b id="hunger">20</b></div>
-<div class="stat">⚡ Energy<br><b id="energy">80</b></div>
-</div>
-<div id="message">Buddy is ready to play!</div>
-<p class="hint">👆 Tap or click anywhere on the garden and Buddy will walk there!</p>
-</div>
+ <aside class="panel">
+  <div id="message">Buddy is ready for an adventure! 🐾</div>
 
-<div class="panel">
-<h3>🍖 Feed Buddy</h3>
-<button onclick="feed('Bone')">🦴 Bone</button>
-<button onclick="feed('Meat')">🥩 Meat</button>
-<button onclick="feed('Cookie')">🍪 Cookie</button>
-</div>
+  <div class="stats">
+   <div class="stat">❤️ Happiness <b id="happy">80</b></div>
+   <div class="stat">🍖 Hunger <b id="hunger">20</b></div>
+   <div class="stat">⚡ Energy <b id="energy">80</b></div>
+  </div>
 
-<div class="panel">
-<h3>🎾 Play with Buddy</h3>
-<button onclick="play('Ball')">🎾 Ball</button>
-<button onclick="play('Teddy')">🧸 Teddy</button>
-<button onclick="play('Frisbee')">🥏 Frisbee</button>
-</div>
+  <h3>🍖 Feed Buddy</h3>
+  <button onclick="feed('Bone')">🦴 Bone</button>
+  <button onclick="feed('Meat')">🥩 Meat</button>
+  <button onclick="feed('Cookie')">🍪 Cookie</button>
 
-<div class="panel">
-<h3>🛁 Other activities</h3>
-<button onclick="bath()">🛁 Bath</button>
-<button onclick="sleep()">💤 Sleep</button>
-<button onclick="wakeBuddy()">☀️ Wake up</button>
+  <h3>🎾 Play</h3>
+  <button onclick="startBallGame()">🎾 Play with ball</button>
+  <button onclick="playToy('Teddy')">🧸 Teddy</button>
+  <button onclick="playToy('Frisbee')">🥏 Frisbee</button>
+  <button class="secondary" onclick="stopPlay()">Finish playing</button>
+
+  <h3>🛁 Bath time</h3>
+  <button class="bath" onclick="bath()">🛁 Start bath</button>
+  <button class="bath" onclick="scrubHint()">🧼 Scrub Buddy</button>
+  <button class="dry" onclick="dryBuddy()">🌞 Dry Buddy</button>
+
+  <h3>💤 Rest</h3>
+  <button onclick="sleep()">Sleep</button>
+  <button onclick="wakeBuddy()">☀️ Wake up</button>
+
+  <p class="hint">
+   Ball: drag it around the garden.<br>
+   Bath: rub your mouse or finger over Buddy.<br>
+   Garden: click a spot to make Buddy walk there.
+  </p>
+ </aside>
 </div>
 
 <script type="module">
@@ -66,9 +137,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const container=document.getElementById('game');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bdcff);
-scene.fog=new THREE.Fog(0x9bdcff,12,28);
+scene.fog=new THREE.Fog(0x9bdcff,13,30);
 
-const camera=new THREE.PerspectiveCamera(45,container.clientWidth/container.clientHeight,.1,100);
+const camera=new THREE.PerspectiveCamera(
+ 45,container.clientWidth/container.clientHeight,.1,100
+);
 camera.position.set(0,5.5,10);
 camera.lookAt(0,1,0);
 
@@ -76,7 +149,6 @@ const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(container.clientWidth,container.clientHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x78905c,2));
@@ -85,14 +157,19 @@ sun.position.set(-4,8,5);
 sun.castShadow=true;
 scene.add(sun);
 
-function mat(color){return new THREE.MeshStandardMaterial({color,roughness:.8})}
-const brown=mat(0x98552f),lightBrown=mat(0xc7834c);
-const cream=mat(0xf4e3c5),dark=mat(0x30221d);
-const black=mat(0x171717),red=mat(0xd92e35);
-const gold=mat(0xffc83d);
+function material(color){
+ return new THREE.MeshStandardMaterial({color,roughness:.8});
+}
+const brown=material(0x98552f);
+const lightBrown=material(0xc7834c);
+const cream=material(0xf4e3c5);
+const dark=material(0x30221d);
+const black=material(0x171717);
+const red=material(0xd92e35);
+const gold=material(0xffc83d);
 
-function sphere(parent,x,y,z,sx,sy,sz,material){
- const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),material);
+function sphere(parent,x,y,z,sx,sy,sz,mat){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat);
  m.position.set(x,y,z);
  m.scale.set(sx,sy,sz);
  m.castShadow=true;
@@ -102,13 +179,17 @@ function sphere(parent,x,y,z,sx,sy,sz,material){
 }
 
 // Garden
-const ground=new THREE.Mesh(new THREE.CircleGeometry(12,64),mat(0x73c66b));
+const ground=new THREE.Mesh(
+ new THREE.CircleGeometry(12,64),material(0x73c66b)
+);
 ground.rotation.x=-Math.PI/2;
 ground.position.y=-.05;
 ground.receiveShadow=true;
 scene.add(ground);
 
-const path=new THREE.Mesh(new THREE.BoxGeometry(4,.08,12),mat(0xd9c18c));
+const path=new THREE.Mesh(
+ new THREE.BoxGeometry(4,.08,12),material(0xd9c18c)
+);
 path.position.set(0,0,-3);
 scene.add(path);
 
@@ -116,27 +197,36 @@ scene.add(path);
 const house=new THREE.Group();
 house.position.set(-3,0,-2);
 scene.add(house);
-const houseBase=new THREE.Mesh(new THREE.BoxGeometry(2,1.5,1.5),mat(0xb96a3c));
+
+const houseBase=new THREE.Mesh(
+ new THREE.BoxGeometry(2,1.5,1.5),material(0xb96a3c)
+);
 houseBase.position.y=.75;
 house.add(houseBase);
-const roof=new THREE.Mesh(new THREE.ConeGeometry(1.6,1.1,4),mat(0x8b3f2c));
+
+const roof=new THREE.Mesh(
+ new THREE.ConeGeometry(1.6,1.1,4),material(0x8b3f2c)
+);
 roof.position.y=2;
 roof.rotation.y=Math.PI/4;
 house.add(roof);
-const doorway=new THREE.Mesh(new THREE.CircleGeometry(.4,24),dark);
-doorway.position.set(0,.45,.76);
-house.add(doorway);
 
-// Bowl and toys
-const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.55,.42,.25,32),mat(0x398dd0));
+// Bowl
+const bowl=new THREE.Mesh(
+ new THREE.CylinderGeometry(.55,.42,.25,32),material(0x398dd0)
+);
 bowl.position.set(-2,.12,2);
 scene.add(bowl);
-sphere(scene,-2,.27,2,.35,.12,.3,mat(0x8b4b24));
+sphere(scene,-2,.27,2,.35,.12,.3,material(0x8b4b24));
 
-const ball=sphere(scene,2,.35,1,.35,.35,.35,mat(0xff5252));
-const teddy=sphere(scene,3,.5,-1,.35,.4,.3,mat(0xb47a45));
+// Toys
+const ball=sphere(scene,2,.35,1,.35,.35,.35,material(0xff5252));
+const teddy=sphere(scene,3,.5,-1,.35,.4,.3,material(0xb47a45));
 sphere(scene,2.8,.85,-1,.23,.23,.23,lightBrown);
-const frisbee=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.12,32),mat(0xffd43b));
+
+const frisbee=new THREE.Mesh(
+ new THREE.CylinderGeometry(.5,.5,.12,32),material(0xffd43b)
+);
 frisbee.position.set(1,.12,-2);
 scene.add(frisbee);
 
@@ -152,22 +242,35 @@ sphere(body,0,1.05,.78,.55,.48,.42,cream);
 const head=new THREE.Group();
 head.position.set(0,1.55,.75);
 body.add(head);
+
 sphere(head,0,0,0,.68,.65,.62,lightBrown);
 sphere(head,0,-.25,.45,.48,.3,.25,cream);
 
+// Ears
 const leftEar=sphere(head,-.65,-.22,.05,.22,.5,.2,brown);
-leftEar.rotation.z=-.3;
 const rightEar=sphere(head,.65,-.22,.05,.22,.5,.2,brown);
-rightEar.rotation.z=.3;
 
+// Eyes
 const leftEye=sphere(head,-.25,.12,.52,.075,.09,.055,black);
 const rightEye=sphere(head,.25,.12,.52,.075,.09,.055,black);
+
+// Eye highlights
 sphere(head,-.27,.16,.57,.025,.025,.02,cream);
 sphere(head,.23,.16,.57,.025,.025,.02,cream);
-sphere(head,0,-.12,.72,.13,.1,.09,dark);
-sphere(head,0,-.31,.62,.13,.035,.025,dark);
 
-const collar=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,10,40),red);
+// Nose
+sphere(head,0,-.12,.72,.13,.1,.09,dark);
+
+// Mouth and eyebrows for expressions
+const mouth=sphere(head,0,-.31,.62,.13,.035,.025,dark);
+
+const leftBrow=sphere(head,-.25,.29,.53,.16,.035,.035,dark);
+const rightBrow=sphere(head,.25,.29,.53,.16,.035,.035,dark);
+
+// Collar
+const collar=new THREE.Mesh(
+ new THREE.TorusGeometry(.48,.075,10,40),red
+);
 collar.position.set(0,1.35,.88);
 collar.rotation.x=Math.PI/2;
 body.add(collar);
@@ -190,23 +293,25 @@ for(const x of [-.48,.48]){
 const tail=new THREE.Group();
 tail.position.set(0,1.1,-.95);
 body.add(tail);
-const tailPart=sphere(tail,0,.32,-.2,.14,.48,.14,brown);
-tailPart.rotation.x=-.5;
+sphere(tail,0,.32,-.2,.14,.48,.14,brown);
 sphere(tail,0,.65,-.38,.18,.18,.18,cream);
 
-// Movement and activity
+// State
 let action='idle';
 let phase='none';
 let elapsed=0;
 let happiness=80,hunger=20,energy=80;
 let sleepAmount=0;
+let scrubCount=0;
+let draggingBall=false;
+let ballMode=false;
 let target=new THREE.Vector3();
 const home=new THREE.Vector3(0,0,0);
 let toyTarget=new THREE.Vector3(2,0,1);
 let toyObject=ball;
 
-const bubbleGroup=new THREE.Group();
-scene.add(bubbleGroup);
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
 
 function message(text){
  document.getElementById('message').textContent=text;
@@ -223,12 +328,31 @@ function clampStats(){
  updateStats();
 }
 
+function setExpression(type){
+ if(type==='angry'){
+  leftBrow.rotation.z=-.45;
+  rightBrow.rotation.z=.45;
+  mouth.scale.set(.13,.025,.025);
+  mouth.position.y=-.36;
+ }else if(type==='happy'){
+  leftBrow.rotation.z=0;
+  rightBrow.rotation.z=0;
+  mouth.scale.set(.16,.07,.035);
+  mouth.position.y=-.29;
+ }else{
+  leftBrow.rotation.z=0;
+  rightBrow.rotation.z=0;
+  mouth.scale.set(.13,.035,.025);
+  mouth.position.y=-.31;
+ }
+}
+
 function moveBuddy(destination,dt,speed=2.2){
  const dx=destination.x-buddy.position.x;
  const dz=destination.z-buddy.position.z;
  const distance=Math.sqrt(dx*dx+dz*dz);
 
- if(distance<.12){
+ if(distance<.13){
   buddy.position.x=destination.x;
   buddy.position.z=destination.z;
   return true;
@@ -236,7 +360,7 @@ function moveBuddy(destination,dt,speed=2.2){
 
  const desiredAngle=Math.atan2(dx,dz);
  let difference=desiredAngle-buddy.rotation.y;
- difference=((difference+Math.PI)%(Math.PI*2)+(Math.PI*2)%(Math.PI*2))-Math.PI;
+ difference=((difference+Math.PI)%(Math.PI*2)+(Math.PI*2))%(Math.PI*2)-Math.PI;
  buddy.rotation.y+=difference*Math.min(1,dt*8);
 
  const step=Math.min(distance,speed*dt);
@@ -245,76 +369,112 @@ function moveBuddy(destination,dt,speed=2.2){
  return false;
 }
 
-function clearBubbles(){
- while(bubbleGroup.children.length){
-  const item=bubbleGroup.children[0];
-  bubbleGroup.remove(item);
-  item.geometry.dispose();
-  item.material.dispose();
- }
+function pointerOnFloor(event){
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObject(ground);
+ if(!hits.length)return null;
+ return hits[0].point;
 }
 
 function finishAction(){
  action='idle';
  phase='none';
  elapsed=0;
+ ballMode=false;
+ draggingBall=false;
+ setExpression('normal');
  message('Buddy is ready for more fun! 🐶');
 }
 
+// Feeding
 window.feed=function(food){
  if(action!=='idle')return;
  action='feed';
  phase='walk';
  elapsed=0;
  target.set(-2,0,1.1);
- message('Buddy is walking to his bowl for '+food+'! 🍖');
  hunger-=25;
  energy+=5;
  clampStats();
+ message('Buddy is walking to his bowl for '+food+'! 🍖');
 };
 
-window.play=function(toy){
+// Interactive ball game
+window.startBallGame=function(){
  if(action!=='idle')return;
- action='play';
+ action='ballGame';
+ ballMode=true;
+ draggingBall=false;
+ ball.visible=true;
+ ball.position.set(2,.35,1);
+ happiness+=10;
+ energy-=8;
+ clampStats();
+ message('Grab the red ball and drag it around. Buddy will chase it! 🎾');
+};
+
+window.stopPlay=function(){
+ if(action==='ballGame'||action==='toyGame'){
+  action='idle';
+  ballMode=false;
+  draggingBall=false;
+  message('Great game! Buddy enjoyed that! 🐾');
+  setExpression('happy');
+ }
+};
+
+window.playToy=function(toy){
+ if(action!=='idle')return;
+ action='toyGame';
  phase='walk';
  elapsed=0;
-
- if(toy==='Ball'){
-  toyObject=ball;toyTarget.set(2,0,1);
- }else if(toy==='Teddy'){
-  toyObject=teddy;toyTarget.set(3,0,-1);
- }else{
-  toyObject=frisbee;toyTarget.set(1,0,-2);
- }
-
- message('Buddy is going to get his '+toy+'! 🎾');
- happiness+=15;
- energy-=15;
+ toyObject=toy==='Teddy'?teddy:frisbee;
+ toyTarget.copy(toyObject.position);
+ happiness+=10;
+ energy-=8;
  clampStats();
+ message('Buddy is going to get his '+toy+'!');
 };
 
+// Bath
 window.bath=function(){
  if(action!=='idle')return;
  action='bath';
- elapsed=0;
- clearBubbles();
-
- for(let i=0;i<18;i++){
-  const b=new THREE.Mesh(
-   new THREE.SphereGeometry(.08,12,10),
-   new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.7})
-  );
-  b.position.set((Math.random()-.5)*1.8,Math.random()*1.5,(Math.random()-.5)*1.5);
-  bubbleGroup.add(b);
- }
- bubbleGroup.position.copy(buddy.position);
- message('Splish splash! Buddy is having a bath! 🛁');
+ scrubCount=0;
+ setExpression('normal');
+ message('Bath time! Rub your mouse or finger over Buddy to scrub him. 🛁');
 };
 
+window.scrubHint=function(){
+ if(action==='bath'){
+  message('Move your mouse or finger over Buddy several times to scrub him! 🧼');
+ }else{
+  message('Start Buddy’s bath first!');
+ }
+};
+
+window.dryBuddy=function(){
+ if(action!=='bath'){
+  message('Give Buddy a bath first!');
+  return;
+ }
+ if(scrubCount<3){
+  message('Buddy needs a little more scrubbing first! 🧼');
+  return;
+ }
+ action='drying';
+ elapsed=0;
+ setExpression('happy');
+ message('Towel time! Buddy loves getting dried! 🌞');
+};
+
+// Sleep and wake
 window.sleep=function(){
  if(action!=='idle')return;
  action='sleep';
- elapsed=0;
  message('Buddy is getting sleepy... Zzz... 💤');
 };
 
@@ -329,58 +489,117 @@ window.wakeBuddy=function(){
  }
 };
 
-// Click or tap on the garden floor to send Buddy walking there.
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-
-renderer.domElement.addEventListener('pointerdown',function(event){
- if(action!=='idle')return;
-
+// Mouse and touch interaction
+renderer.domElement.addEventListener('pointerdown',event=>{
  const rect=renderer.domElement.getBoundingClientRect();
  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
-
  raycaster.setFromCamera(pointer,camera);
- const hits=raycaster.intersectObject(ground);
 
- if(hits.length){
-  const point=hits[0].point;
-  const distance=Math.sqrt(point.x*point.x+point.z*point.z);
-
-  if(distance>10){
-   const scale=10/distance;
-   point.x*=scale;
-   point.z*=scale;
+ if(action==='ballGame'){
+  const hits=raycaster.intersectObject(ball);
+  if(hits.length){
+   draggingBall=true;
+   renderer.domElement.setPointerCapture(event.pointerId);
+   message('You grabbed the ball! Drag it and Buddy will follow! 🎾');
+   event.preventDefault();
+   return;
   }
+ }
 
-  target.set(point.x,0,point.z);
-  action='walkClick';
-  message('Buddy is walking to your spot! 🐾');
+ if(action==='bath'){
+  const hits=raycaster.intersectObject(buddy,true);
+  if(hits.length){
+   scrubBuddy();
+   event.preventDefault();
+   return;
+  }
+ }
+
+ if(action==='idle'){
+  const point=pointerOnFloor(event);
+  if(point){
+   const distance=Math.hypot(point.x,point.z);
+   if(distance>9.5){
+    point.x*=9.5/distance;
+    point.z*=9.5/distance;
+   }
+   target.set(point.x,0,point.z);
+   action='walkClick';
+   message('Buddy is walking to your spot! 🐾');
+  }
  }
 });
 
+renderer.domElement.addEventListener('pointermove',event=>{
+ if(action==='ballGame'&&draggingBall){
+  const point=pointerOnFloor(event);
+  if(point){
+   ball.position.set(
+    THREE.MathUtils.clamp(point.x,-8,8),
+    .35,
+    THREE.MathUtils.clamp(point.z,-8,8)
+   );
+  }
+  event.preventDefault();
+  return;
+ }
+
+ if(action==='bath'&&event.buttons){
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  if(raycaster.intersectObject(buddy,true).length){
+   scrubBuddy();
+  }
+ }
+});
+
+renderer.domElement.addEventListener('pointerup',()=>{
+ draggingBall=false;
+});
+
+renderer.domElement.addEventListener('pointercancel',()=>{
+ draggingBall=false;
+});
+
+function scrubBuddy(){
+ if(action!=='bath')return;
+ scrubCount++;
+ setExpression('angry');
+ happiness=Math.max(0,happiness-1);
+ clampStats();
+ message(scrubCount<3?
+  'Hey! That tickles! Buddy is looking grumpy! 😠':
+  'Buddy is getting clean! A little more scrubbing and he can dry off! 🧼'
+ );
+}
+
+// Animation
 const clock=new THREE.Clock();
 
-function animate(timeNow){
+function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
- const t=timeNow*.001;
+ const t=now*.001;
 
- // Smooth sleeping and waking pose
+ // Sleeping pose
  if(action==='sleep'){
-  sleepAmount=Math.min(1,sleepAmount+dt*1.5);
+  sleepAmount=Math.min(1,sleepAmount+dt*1.4);
  }
  if(action==='waking'){
-  sleepAmount=Math.max(0,sleepAmount-dt*2);
+  sleepAmount=Math.max(0,sleepAmount-dt*1.8);
   if(sleepAmount===0){
-   finishAction();
+   action='idle';
+   setExpression('happy');
    message('Good morning Buddy! ☀️');
   }
  }
 
  body.position.y=-.22*sleepAmount;
  body.rotation.z=-.12*sleepAmount;
- head.rotation.x=.55*sleepAmount;
+ head.rotation.x=.5*sleepAmount;
  leftEye.scale.y=.09*(1-.85*sleepAmount);
  rightEye.scale.y=.09*(1-.85*sleepAmount);
 
@@ -394,17 +613,17 @@ function animate(timeNow){
  }
 
  else if(action==='walkClick'){
-  const arrived=moveBuddy(target,dt,2.2);
+  const arrived=moveBuddy(target,dt);
   legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*11+i*Math.PI)*.4);
   if(arrived){
    action='idle';
+   setExpression('happy');
    message('Buddy made it! 🐾');
   }
  }
 
  else if(action==='feed'){
   elapsed+=dt;
-
   if(phase==='walk'){
    if(moveBuddy(target,dt)){
     phase='eat';
@@ -423,46 +642,58 @@ function animate(timeNow){
   }
  }
 
- else if(action==='play'){
-  elapsed+=dt;
+ else if(action==='ballGame'){
+  // Buddy continuously follows the ball.
+  const ballSpot=new THREE.Vector3(ball.position.x,0,ball.position.z);
+  const dist=buddy.position.distanceTo(ballSpot);
+  if(dist>.75){
+   moveBuddy(ballSpot,dt,2.6);
+   legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*13+i*Math.PI)*.5);
+  }else{
+   legs.forEach(leg=>leg.rotation.x=0);
+   head.rotation.x=Math.sin(t*5)*.06;
+   if(!draggingBall)tail.rotation.x=Math.sin(t*13)*.5;
+  }
+ }
 
+ else if(action==='toyGame'){
   if(phase==='walk'){
-   if(moveBuddy(toyTarget,dt,2.8)){
-    phase='chase';
+   if(moveBuddy(toyTarget,dt,2.5)){
+    phase='play';
     elapsed=0;
-    message('Buddy found the toy! 🎉');
+    message('Buddy found his toy! 🎉');
    }
-  }else if(phase==='chase'){
-   const a=t*2;
-   const chasePoint=new THREE.Vector3(
-    toyTarget.x+Math.sin(a)*1.2,
-    0,
-    toyTarget.z+Math.cos(a)*1.2
-   );
-   moveBuddy(chasePoint,dt,2.8);
-   legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*15+i*Math.PI)*.5);
-
-   if(elapsed>4){
-    phase='home';
-    message('Great game! Buddy is coming back.');
+  }else{
+   elapsed+=dt;
+   head.rotation.x=Math.sin(t*9)*.12;
+   if(elapsed>3){
+    action='idle';
+    setExpression('happy');
+    message('Buddy had so much fun! 🐶');
    }
-  }else if(phase==='home'){
-   if(moveBuddy(home,dt,2.5))finishAction();
   }
  }
 
  else if(action==='bath'){
+  // Little shivers while being scrubbed.
+  if(scrubCount>0){
+   body.rotation.z=Math.sin(t*18)*.025;
+  }
+ }
+
+ else if(action==='drying'){
   elapsed+=dt;
-  bubbleGroup.children.forEach((b,i)=>{
-   b.position.y+=dt*(.4+(i%3)*.15);
-   if(b.position.y>2.2)b.position.y=.1;
-  });
-  if(elapsed>5){
-   happiness+=5;
+  body.position.y+=Math.sin(t*12)*.05;
+  tail.rotation.x=Math.sin(t*15)*.65;
+  leftEar.rotation.z=Math.sin(t*10)*.12;
+  rightEar.rotation.z=-Math.sin(t*10)*.12;
+  if(elapsed>3){
+   action='idle';
+   happiness+=12;
+   energy+=5;
    clampStats();
-   clearBubbles();
-   finishAction();
-   message('Buddy is all clean and fluffy! ✨');
+   setExpression('happy');
+   message('All dry! Buddy is happy and fluffy! 😍');
   }
  }
 
